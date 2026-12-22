@@ -3,6 +3,7 @@
 Las reglas comunes del laboratorio están en [`AGENTS.md`](../../AGENTS.md).
 
 ## Confirmaciones
+
 - Usar un diálogo propio de Vue.
 - No utilizar window.alert, window.confirm ni windows.prompt.
 - Aplicar el descarte de cambios, desactivación y cierre de solicitudes.
@@ -14,4 +15,5 @@ Las reglas comunes del laboratorio están en [`AGENTS.md`](../../AGENTS.md).
 - Confirmar ejecuta la acción solo una vez.
 
 ## Estructura
+
 - Crea un archivo ConfirmDialog.vue reutilizable.

@@ -3,9 +3,11 @@
 Las reglas comunes del laboratorio están en [`AGENTS.md`](../../AGENTS.md).
 
 ## Objetivo
+
 Registrar y seguir solicitudes viculadas a unidades
 
 ## Datos
+
 Solicitud pertenece a Unidad mediante unidad_id
 id: identificador único numérico autogenerado
 tipo: obligatorio. mantenimiento o insumos.
@@ -16,6 +18,7 @@ estado: obligatorio. pendiente, en_proceso o cerrada
 folio: obligatorio, único. SOL- seguido del id con un mínimo de seis dígitos
 
 # Reglas
+
 - Crear solo para unidades existentes y activas
 - Laravel establece estado pendiente al crear
 - Rechazar id, estado y folio enviados en creación
@@ -26,6 +29,7 @@ folio: obligatorio, único. SOL- seguido del id con un mínimo de seis dígitos
 - No editar datos generales ni eliminar en este incremento.
 
 # API
+
 GET /api/solicitudes?estado=todas&page=1&per_page=10
 POST /api/solicitudes
 GET /api/solicitudes/{id}
@@ -43,6 +47,7 @@ Identificador inexistente: 404
 Cada solicitud devuelve sus datos, folio y unidad asociada: id, codigo y nombre.
 
 ## Interfaz
+
 Integrarse al menú y layout existentes
 Listado paginado (usar componente), registro y detalle.
 Selector de unidades activas con búsqueda y paginación
@@ -52,6 +57,7 @@ Conservar valores y mostrar errores por campo
 Al volver del detalle, conservar filtros y página del listado
 
 ## Aceptación
+
 S1: Crear, recargar y recuperar la solicitud
 S2: Rechazar unidad inexistente o inactiva
 S3: Validar cantidad según tipo
@@ -63,4 +69,5 @@ S8: Acceder desde el menú y mediante URL directa
 S9: mantener las funcionalidades de unidades
 
 ## Fuera del alcance
+
 Adjuntos, inventario, compras, reponsables y notificaciones.

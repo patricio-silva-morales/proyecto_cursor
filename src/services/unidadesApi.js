@@ -42,7 +42,7 @@ export async function requestUnidades(path, options = {}) {
             ...options,
             headers: {
                 ...JSON_HEADERS,
-                ...(options.headers || {}),
+                ...options.headers,
             },
         });
     } catch {

@@ -22,30 +22,30 @@ El panel usa un ancho máximo de 960 px, fondo claro y superficies blancas. Los 
 
 Los valores viven como variables CSS en `.unidades-app`, dentro de `src/styles/unidades.css`.
 
-| Token | Valor | Uso |
-|---|---|---|
-| `--color-fondo` | `#f8fafc` | Fondo de página |
-| `--color-superficie` | `#ffffff` | Filas, formulario y bloques |
-| `--color-primario` | `#1d4ed8` | Nueva unidad, Buscar, Guardar |
-| `--color-texto` | `#0f172a` | Texto principal |
-| `--color-texto-secundario` | `#475569` | Ayudas y avisos |
-| `--color-error` | `#991b1b` | Errores |
-| `--color-exito` | `#166534` | Confirmaciones |
-| `--fuente` | `system-ui, sans-serif` | Toda la pantalla |
-| `--texto-base` | `16px` | Cuerpo |
-| `--espacio-1` a `--espacio-4` | 8, 16, 24 y 32 px | Separación |
-| `--radio` | `8px` | Controles y filas |
-| `--control-alto` | `44px` | Alto mínimo de controles |
+| Token                         | Valor                   | Uso                           |
+| ----------------------------- | ----------------------- | ----------------------------- |
+| `--color-fondo`               | `#f8fafc`               | Fondo de página               |
+| `--color-superficie`          | `#ffffff`               | Filas, formulario y bloques   |
+| `--color-primario`            | `#1d4ed8`               | Nueva unidad, Buscar, Guardar |
+| `--color-texto`               | `#0f172a`               | Texto principal               |
+| `--color-texto-secundario`    | `#475569`               | Ayudas y avisos               |
+| `--color-error`               | `#991b1b`               | Errores                       |
+| `--color-exito`               | `#166534`               | Confirmaciones                |
+| `--fuente`                    | `system-ui, sans-serif` | Toda la pantalla              |
+| `--texto-base`                | `16px`                  | Cuerpo                        |
+| `--espacio-1` a `--espacio-4` | 8, 16, 24 y 32 px       | Separación                    |
+| `--radio`                     | `8px`                   | Controles y filas             |
+| `--control-alto`              | `44px`                  | Alto mínimo de controles      |
 
 Los botones tienen hover. El primario oscurece el azul; el resto aclara el fondo y el borde.
 
 ## Componentes
 
-| Componente | Qué muestra |
-|---|---|
-| `App.vue` | Encabezado, búsqueda, filtro, estados y mensajes |
-| `UnidadForm.vue` | Alta o edición, con las mismas etiquetas y acciones |
-| `UnidadesTable.vue` | Columnas Código, Nombre, Estado y Acciones |
+| Componente          | Qué muestra                                         |
+| ------------------- | --------------------------------------------------- |
+| `App.vue`           | Encabezado, búsqueda, filtro, estados y mensajes    |
+| `UnidadForm.vue`    | Alta o edición, con las mismas etiquetas y acciones |
+| `UnidadesTable.vue` | Columnas Código, Nombre, Estado y Acciones          |
 
 En alta el botón principal dice **Guardar unidad**. En edición dice **Guardar cambios**. **Cancelar** cierra el formulario. Si hay cambios sin guardar, Cancelar, Nueva unidad o Editar de otra fila piden confirmación.
 
@@ -59,16 +59,16 @@ La búsqueda consulta la API con `q`. El filtro de estado recorta el listado ya 
 
 ## Estados de la pantalla
 
-| Estado | Qué ve la persona |
-|---|---|
-| Carga | “Cargando unidades…” y controles deshabilitados |
-| Lista vacía | Aviso de que no hay unidades |
-| Cero coincidencias | Aviso de que no hay coincidencias |
-| Error de listado | Mensaje y **Reintentar** |
-| Guardado | “Guardando...” y sin reenvío |
-| 422 | Cada error junto a su campo; se conservan los valores |
-| Éxito | El mensaje aparece después de una respuesta correcta de la API |
-| Error de operación | Mensaje y **Reintentar** si la acción se puede repetir |
+| Estado             | Qué ve la persona                                              |
+| ------------------ | -------------------------------------------------------------- |
+| Carga              | “Cargando unidades…” y controles deshabilitados                |
+| Lista vacía        | Aviso de que no hay unidades                                   |
+| Cero coincidencias | Aviso de que no hay coincidencias                              |
+| Error de listado   | Mensaje y **Reintentar**                                       |
+| Guardado           | “Guardando...” y sin reenvío                                   |
+| 422                | Cada error junto a su campo; se conservan los valores          |
+| Éxito              | El mensaje aparece después de una respuesta correcta de la API |
+| Error de operación | Mensaje y **Reintentar** si la acción se puede repetir         |
 
 Tras crear, editar, activar o desactivar, el listado se vuelve a pedir con la misma `q` y se conserva el filtro.
 

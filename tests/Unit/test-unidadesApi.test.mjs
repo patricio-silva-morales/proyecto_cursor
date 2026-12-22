@@ -22,7 +22,10 @@ test('U5 listarUnidades trims q and omits the parameter when it is blank', async
     await listarUnidades('   ');
     await listarUnidades('');
 
-    assert.equal(urls[0], '/api/unidades?q=adm-01&estado=todas&page=1&per_page=10');
+    assert.equal(
+        urls[0],
+        '/api/unidades?q=adm-01&estado=todas&page=1&per_page=10',
+    );
     assert.equal(urls[1], '/api/unidades?estado=todas&page=1&per_page=10');
     assert.equal(urls[2], '/api/unidades?estado=todas&page=1&per_page=10');
 });

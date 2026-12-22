@@ -55,12 +55,19 @@ function alSeleccionar() {
                 <Link
                     :href="opcion.href"
                     class="app-menu-enlace"
-                    :class="{ 'app-menu-enlace-actual': esActual(opcion.seccion) }"
-                    :aria-current="esActual(opcion.seccion) ? 'page' : undefined"
+                    :class="{
+                        'app-menu-enlace-actual': esActual(opcion.seccion),
+                    }"
+                    :aria-current="
+                        esActual(opcion.seccion) ? 'page' : undefined
+                    "
                     @click="alSeleccionar"
                 >
                     {{ opcion.etiqueta }}
-                    <span v-if="esActual(opcion.seccion)" class="app-menu-actual">
+                    <span
+                        v-if="esActual(opcion.seccion)"
+                        class="app-menu-actual"
+                    >
                         Actual
                     </span>
                 </Link>

@@ -1,9 +1,6 @@
 <script setup>
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
-import {
-    dialogoConfirmacion,
-    resolverConfirmacion,
-} from '../confirmacion.js';
+import { dialogoConfirmacion, resolverConfirmacion } from '../confirmacion.js';
 
 const dialogo = ref(null);
 const cancelarBtn = ref(null);

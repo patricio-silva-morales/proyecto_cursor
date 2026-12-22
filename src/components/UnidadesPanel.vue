@@ -9,10 +9,7 @@ import {
     crearUnidad,
     listarUnidades,
 } from '../services/unidadesApi.js';
-import {
-    marcarCambiosPendientes,
-    pedirConfirmacion,
-} from '../confirmacion.js';
+import { marcarCambiosPendientes, pedirConfirmacion } from '../confirmacion.js';
 import { terminoBusqueda } from '../unidades.js';
 
 const unidades = ref([]);
@@ -39,9 +36,7 @@ const formularioClave = ref(0);
 const formulario = ref(null);
 const reintento = ref(null);
 
-const listadoDeshabilitado = computed(
-    () => cargando.value || guardando.value,
-);
+const listadoDeshabilitado = computed(() => cargando.value || guardando.value);
 
 const mensajeVacio = computed(() => {
     if (
@@ -98,7 +93,11 @@ function cambiarPorPagina(nuevoPorPagina) {
 }
 
 function irAPagina(destino) {
-    if (destino < 1 || destino > meta.value.last_page || destino === pagina.value) {
+    if (
+        destino < 1 ||
+        destino > meta.value.last_page ||
+        destino === pagina.value
+    ) {
         return;
     }
 
@@ -356,10 +355,7 @@ onUnmounted(() => {
             <button type="button" @click="cargarListado">Reintentar</button>
         </div>
 
-        <p
-            v-else-if="unidades.length === 0"
-            class="unidades-aviso"
-        >
+        <p v-else-if="unidades.length === 0" class="unidades-aviso">
             {{ mensajeVacio }}
         </p>
 

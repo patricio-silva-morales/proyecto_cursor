@@ -90,11 +90,7 @@ defineExpose({ tieneCambios });
                 aria-describedby="codigo-error"
                 :disabled="guardando"
             />
-            <p
-                id="codigo-error"
-                class="unidades-error"
-                role="alert"
-            >
+            <p id="codigo-error" class="unidades-error" role="alert">
                 {{ mensajeCampo('codigo') }}
             </p>
         </div>
@@ -113,17 +109,17 @@ defineExpose({ tieneCambios });
                 aria-describedby="nombre-error"
                 :disabled="guardando"
             />
-            <p
-                id="nombre-error"
-                class="unidades-error"
-                role="alert"
-            >
+            <p id="nombre-error" class="unidades-error" role="alert">
                 {{ mensajeCampo('nombre') }}
             </p>
         </div>
 
         <div class="unidades-acciones">
-            <button class="unidades-primario" type="submit" :disabled="guardando">
+            <button
+                class="unidades-primario"
+                type="submit"
+                :disabled="guardando"
+            >
                 {{
                     guardando
                         ? 'Guardando...'
@@ -132,7 +128,11 @@ defineExpose({ tieneCambios });
                           : 'Guardar unidad'
                 }}
             </button>
-            <button type="button" :disabled="guardando" @click="emit('cancelar')">
+            <button
+                type="button"
+                :disabled="guardando"
+                @click="emit('cancelar')"
+            >
                 Cancelar
             </button>
         </div>

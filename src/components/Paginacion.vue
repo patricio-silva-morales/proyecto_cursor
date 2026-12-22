@@ -65,9 +65,7 @@ function cambiarPorPagina(evento) {
                 </option>
             </select>
         </label>
-        <p class="unidades-aviso">
-            Página {{ pagina }} de {{ ultimaPagina }}
-        </p>
+        <p class="unidades-aviso">Página {{ pagina }} de {{ ultimaPagina }}</p>
         <button
             type="button"
             :disabled="deshabilitado || pagina <= 1"

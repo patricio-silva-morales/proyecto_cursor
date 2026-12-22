@@ -22,11 +22,7 @@ const emit = defineEmits(['editar', 'cambiar-estado']);
             <div>Acciones</div>
         </div>
 
-        <div
-            v-for="unidad in unidades"
-            :key="unidad.id"
-            class="unidades-fila"
-        >
+        <div v-for="unidad in unidades" :key="unidad.id" class="unidades-fila">
             <div class="unidades-celda">
                 <span class="unidades-dato">Código</span>
                 {{ unidad.codigo }}

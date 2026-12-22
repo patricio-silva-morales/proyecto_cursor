@@ -22,15 +22,15 @@ Laravel sirve `/` y la API en el mismo origen. En desarrollo, Vite entrega los a
 
 ## Capas
 
-| Capa | Responsabilidad | Piezas |
-|---|---|---|
-| Entrada web | Entregar la pantalla única | `routes/web.php`, `resources/js/pages/Welcome.vue` |
-| Interfaz | Estado de la pantalla, formulario, tabla y estilos | `src/App.vue`, `src/components/`, `src/styles/unidades.css` |
-| Cliente HTTP | `fetch`, cabeceras JSON y clasificación de respuestas | `src/services/unidadesApi.js` |
-| API | Rutas, límite de peticiones y origen | `routes/api.php`, `bootstrap/app.php` |
-| Aplicación | Validar, normalizar y responder | Form requests, `UnidadController`, `UnidadResource` |
-| Dominio | Tabla, longitudes y búsqueda por id | `app/Models/Unidad.php` |
-| Persistencia | Esquema y archivo SQLite | migración `create_unidades_table`, `database/database.sqlite` |
+| Capa         | Responsabilidad                                       | Piezas                                                        |
+| ------------ | ----------------------------------------------------- | ------------------------------------------------------------- |
+| Entrada web  | Entregar la pantalla única                            | `routes/web.php`, `resources/js/pages/Welcome.vue`            |
+| Interfaz     | Estado de la pantalla, formulario, tabla y estilos    | `src/App.vue`, `src/components/`, `src/styles/unidades.css`   |
+| Cliente HTTP | `fetch`, cabeceras JSON y clasificación de respuestas | `src/services/unidadesApi.js`                                 |
+| API          | Rutas, límite de peticiones y origen                  | `routes/api.php`, `bootstrap/app.php`                         |
+| Aplicación   | Validar, normalizar y responder                       | Form requests, `UnidadController`, `UnidadResource`           |
+| Dominio      | Tabla, longitudes y búsqueda por id                   | `app/Models/Unidad.php`                                       |
+| Persistencia | Esquema y archivo SQLite                              | migración `create_unidades_table`, `database/database.sqlite` |
 
 ## Recorrido de una petición API
 
@@ -64,13 +64,13 @@ Los límites 12 y 80 también están en `src/unidades.js` para los atributos `ma
 
 ## Datos
 
-| Campo | Uso |
-|---|---|
-| `id` | Identificador; se conserva al editar |
-| `codigo` | Único, máximo 12 tras normalizar; no se modifica en edición |
-| `nombre` | Obligatorio, máximo 80 tras recortar |
-| `activa` | Verdadero al crear; cambia solo con PATCH |
-| `created_at`, `updated_at` | Marcas de Laravel |
+| Campo                      | Uso                                                         |
+| -------------------------- | ----------------------------------------------------------- |
+| `id`                       | Identificador; se conserva al editar                        |
+| `codigo`                   | Único, máximo 12 tras normalizar; no se modifica en edición |
+| `nombre`                   | Obligatorio, máximo 80 tras recortar                        |
+| `activa`                   | Verdadero al crear; cambia solo con PATCH                   |
+| `created_at`, `updated_at` | Marcas de Laravel                                           |
 
 El archivo de trabajo es `database/database.sqlite`, fuera de `public/`. Las pruebas automatizadas de API usan SQLite en memoria, según `phpunit.xml`.
 
@@ -78,12 +78,12 @@ El archivo de trabajo es `database/database.sqlite`, fuera de `public/`. Las pru
 
 La spec pide un laboratorio local sin login. La API no autentica. Encima de ese alcance hay cuatro controles:
 
-| Control | Comportamiento |
-|---|---|
-| CORS | Orígenes locales de los puertos 8000 y 5173 |
-| Origen | POST, PUT y PATCH con `Origin` o `Referer` ajeno responden 403 |
-| Límite | 120 peticiones por minuto e IP en `/api/unidades` |
-| Búsqueda | Los comodines de `LIKE` no amplían `q` |
+| Control  | Comportamiento                                                 |
+| -------- | -------------------------------------------------------------- |
+| CORS     | Orígenes locales de los puertos 8000 y 5173                    |
+| Origen   | POST, PUT y PATCH con `Origin` o `Referer` ajeno responden 403 |
+| Límite   | 120 peticiones por minuto e IP en `/api/unidades`              |
+| Búsqueda | Los comodines de `LIKE` no amplían `q`                         |
 
 Las peticiones sin `Origin` ni `Referer` siguen el contrato documentado, para clientes que no son el navegador. El frontend interpola texto con `{{ }}`.
 
