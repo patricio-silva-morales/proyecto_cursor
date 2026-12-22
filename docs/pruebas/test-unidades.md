@@ -21,7 +21,9 @@ Definir las pruebas unitarias, de integración, de usabilidad y de aceptación d
 - No usar `database/database.sqlite` en las pruebas automatizadas de API.
 - CA7 sí comprueba la persistencia en `database/database.sqlite`.
 - Verificar la configuración de SQLite en memoria antes de ejecutar las pruebas de API.
-- La spec prohíbe paquetes nuevos. Las unitarias de Vue y la usabilidad pueden hacerse de forma manual en el navegador.
+- Las reglas comunes del laboratorio están en [`AGENTS.md`](../../AGENTS.md).
+- Las unitarias de Vue y la usabilidad pueden hacerse de forma manual en el navegador.
+- En `tests/Unit/test-unidadesApi.test.mjs`, cada caso usa `await test(...)` en el nivel del módulo.
 
 ## Orden
 

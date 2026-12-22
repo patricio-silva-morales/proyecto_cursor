@@ -10,6 +10,13 @@ use Illuminate\Validation\Rule;
 
 class IndexSolicitudRequest extends SolicitudFormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'responsable' => $this->input('responsable', 'todos'),
+        ]);
+    }
+
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -17,6 +24,21 @@ class IndexSolicitudRequest extends SolicitudFormRequest
     {
         return [
             'estado' => ['sometimes', 'string', Rule::in(['todas', ...Solicitud::estados()])],
+            'responsable' => [
+                'sometimes',
+                'string',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($value === 'todos' || $value === 'sin_asignar') {
+                        return;
+                    }
+
+                    if (is_string($value) && ctype_digit($value) && (int) $value >= 1) {
+                        return;
+                    }
+
+                    $fail('El filtro de responsable no es válido.');
+                },
+            ],
             'page' => ['sometimes', 'integer', 'min:1'],
             'per_page' => ['sometimes', 'integer', Rule::in([10, 25, 50])],
         ];
@@ -38,6 +60,15 @@ class IndexSolicitudRequest extends SolicitudFormRequest
 
     protected function failedValidation(Validator $validator): void
     {
+        $errores = $validator->errors();
+
+        if ($errores->has('responsable') && $errores->keys() === ['responsable']) {
+            throw new HttpResponseException(response()->json([
+                'message' => 'Los datos enviados no son válidos.',
+                'errors' => $errores,
+            ], 422));
+        }
+
         throw new HttpResponseException(response()->json([
             'message' => 'Listado no válido.',
         ], 404));

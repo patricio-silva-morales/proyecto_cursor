@@ -10,6 +10,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property int $unidad_id
+ * @property int|null $responsable_id
  * @property string $tipo
  * @property string $titulo
  * @property string $descripcion
@@ -19,8 +20,9 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Unidad $unidad
+ * @property-read Responsable|null $responsable
  */
-#[Fillable(['unidad_id', 'tipo', 'titulo', 'descripcion', 'cantidad', 'estado', 'folio'])]
+#[Fillable(['unidad_id', 'responsable_id', 'tipo', 'titulo', 'descripcion', 'cantidad', 'estado', 'folio'])]
 class Solicitud extends Model
 {
     public const TIPO_MANTENIMIENTO = 'mantenimiento';
@@ -61,7 +63,7 @@ class Solicitud extends Model
             return null;
         }
 
-        return static::query()->with('unidad')->find($identificador);
+        return static::query()->with(['unidad', 'responsable'])->find($identificador);
     }
 
     public static function folioPara(int $id): string
@@ -75,6 +77,14 @@ class Solicitud extends Model
     public function unidad(): BelongsTo
     {
         return $this->belongsTo(Unidad::class);
+    }
+
+    /**
+     * @return BelongsTo<Responsable, $this>
+     */
+    public function responsable(): BelongsTo
+    {
+        return $this->belongsTo(Responsable::class);
     }
 
     public function puedeTransicionarA(string $estado): bool

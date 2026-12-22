@@ -30,6 +30,9 @@ class SolicitudResource extends JsonResource
                 'codigo' => $this->unidad->codigo,
                 'nombre' => $this->unidad->nombre,
             ],
+            'responsable' => $this->responsable
+                ? (new ResponsableResource($this->responsable))->resolve()
+                : null,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

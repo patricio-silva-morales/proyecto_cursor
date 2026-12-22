@@ -35,6 +35,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('solicitudes', function (Request $request) {
             return Limit::perMinute(120)->by($request->ip());
         });
+
+        RateLimiter::for('responsables', function (Request $request) {
+            return Limit::perMinute(120)->by($request->ip());
+        });
     }
 
     /**

@@ -52,7 +52,7 @@ Integrarse al menú y layout existentes
 Listado paginado (usar componente), registro y detalle.
 Selector de unidades activas con búsqueda y paginación
 Cantidad visible únicamente para insumos
-Confirmar cierre mediante el diálogo propio
+Confirmar cierre
 Conservar valores y mostrar errores por campo
 Al volver del detalle, conservar filtros y página del listado
 

@@ -8,6 +8,7 @@ import {
     crearSolicitud,
     listarSolicitudes,
 } from '../services/solicitudesApi.js';
+import { listarResponsables } from '../services/responsablesApi.js';
 import { marcarCambiosPendientes, pedirConfirmacion } from '../confirmacion.js';
 import { queryListado } from '../solicitudes.js';
 
@@ -24,10 +25,16 @@ const props = defineProps({
         type: Number,
         default: 10,
     },
+    responsableInicial: {
+        type: String,
+        default: 'todos',
+    },
 });
 
 const solicitudes = ref([]);
+const catalogoResponsables = ref([]);
 const filtroEstado = ref(props.estadoInicial);
+const filtroResponsable = ref(props.responsableInicial);
 const pagina = ref(props.paginaInicial);
 const porPagina = ref(props.porPaginaInicial);
 const meta = ref({
@@ -52,16 +59,19 @@ const listadoDeshabilitado = computed(() => cargando.value || guardando.value);
 const consulta = computed(() =>
     queryListado({
         estado: filtroEstado.value,
+        responsable: filtroResponsable.value,
         page: pagina.value,
         perPage: porPagina.value,
     }),
 );
 
-const mensajeVacio = computed(() =>
-    filtroEstado.value === 'todas'
-        ? 'No hay solicitudes.'
-        : 'No hay coincidencias.',
-);
+const mensajeVacio = computed(() => {
+    if (filtroEstado.value === 'todas' && filtroResponsable.value === 'todos') {
+        return 'No hay solicitudes.';
+    }
+
+    return 'No hay coincidencias.';
+});
 
 function sincronizarUrl() {
     router.get(
@@ -81,6 +91,7 @@ async function cargarListado() {
 
     const resultado = await listarSolicitudes({
         estado: filtroEstado.value,
+        responsable: filtroResponsable.value,
         page: pagina.value,
         perPage: porPagina.value,
     });
@@ -209,12 +220,37 @@ function reintentarOperacion() {
     }
 }
 
+async function cargarCatalogoResponsables() {
+    const acumulado = [];
+    let paginaCatalogo = 1;
+    let ultimaPagina = 1;
+
+    do {
+        const resultado = await listarResponsables('', {
+            activo: 'todos',
+            page: paginaCatalogo,
+            perPage: 50,
+        });
+
+        if (!resultado.ok) {
+            return;
+        }
+
+        acumulado.push(...(resultado.data ?? []));
+        ultimaPagina = resultado.meta?.last_page ?? 1;
+        paginaCatalogo += 1;
+    } while (paginaCatalogo <= ultimaPagina);
+
+    catalogoResponsables.value = acumulado;
+}
+
 watch(hayCambiosSinGuardar, (hayCambios) => {
     marcarCambiosPendientes(hayCambios);
 });
 
 onMounted(() => {
     marcarCambiosPendientes(hayCambiosSinGuardar());
+    cargarCatalogoResponsables();
     cargarListado();
 });
 
@@ -276,6 +312,26 @@ onUnmounted(() => {
                     <option value="pendiente">Pendiente</option>
                     <option value="en_proceso">En proceso</option>
                     <option value="cerrada">Cerrada</option>
+                </select>
+            </label>
+            <label for="filtro-responsable-solicitud">
+                <span class="unidades-etiqueta">Responsable</span>
+                <select
+                    id="filtro-responsable-solicitud"
+                    v-model="filtroResponsable"
+                    :disabled="listadoDeshabilitado"
+                    @change="cambiarFiltro"
+                >
+                    <option value="todos">Todos</option>
+                    <option value="sin_asignar">Sin asignar</option>
+                    <option
+                        v-for="responsable in catalogoResponsables"
+                        :key="responsable.id"
+                        :value="String(responsable.id)"
+                    >
+                        {{ responsable.nombre }}
+                        {{ responsable.activo ? '' : ' (inactivo)' }}
+                    </option>
                 </select>
             </label>
         </div>

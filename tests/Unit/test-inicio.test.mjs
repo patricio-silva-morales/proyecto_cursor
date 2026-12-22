@@ -41,6 +41,12 @@ await test('IU3 AppMenu marks Inicio as the current section on /', () => {
     assert.match(menu, /Actual/);
 });
 
+await test('IU5 AppMenu lists Responsables between Unidades and Solicitudes', () => {
+    assert.match(menu, /href: '\/responsables'/);
+    assert.match(menu, /etiqueta: 'Responsables'/);
+    assert.match(menu, /seccion: 'responsables'/);
+});
+
 await test('IU4 AppLayout shows the app name, menu and content slot', () => {
     assert.match(layout, /Gestión de Solicitudes/);
     assert.match(layout, /<AppMenu/);

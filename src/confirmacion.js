@@ -39,6 +39,7 @@ function esNavegacionInterna(url) {
         url.origin === window.location.origin &&
         (url.pathname === '/' ||
             url.pathname === '/unidades' ||
+            url.pathname === '/responsables' ||
             url.pathname === '/solicitudes' ||
             url.pathname.startsWith('/solicitudes/'))
     );

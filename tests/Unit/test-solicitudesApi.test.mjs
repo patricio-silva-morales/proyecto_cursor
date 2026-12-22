@@ -28,8 +28,14 @@ await test('SU6 listarSolicitudes sends estado, page and per_page with defaults'
     await listarSolicitudes();
     await listarSolicitudes({ estado: 'cerrada', page: 2, perPage: 25 });
 
-    assert.equal(urls[0], '/api/solicitudes?estado=todas&page=1&per_page=10');
-    assert.equal(urls[1], '/api/solicitudes?estado=cerrada&page=2&per_page=25');
+    assert.equal(
+        urls[0],
+        '/api/solicitudes?estado=todas&responsable=todos&page=1&per_page=10',
+    );
+    assert.equal(
+        urls[1],
+        '/api/solicitudes?estado=cerrada&responsable=todos&page=2&per_page=25',
+    );
 });
 
 await test('SU7 crearSolicitud posts JSON and omits cantidad for mantenimiento payloads', async () => {
@@ -72,17 +78,33 @@ await test('SU7 crearSolicitud posts JSON and omits cantidad for mantenimiento p
 await test('SU8 consultaListado and queryListado keep valid list params and restore defaults', () => {
     assert.deepEqual(consultaListado('estado=cerrada&page=2&per_page=25'), {
         estado: 'cerrada',
+        responsable: 'todos',
         page: 2,
         perPage: 25,
     });
     assert.deepEqual(consultaListado('estado=otro&page=0&per_page=15'), {
         estado: 'todas',
+        responsable: 'todos',
         page: 1,
         perPage: 10,
     });
+    assert.deepEqual(
+        consultaListado('responsable=sin_asignar&estado=pendiente'),
+        {
+            estado: 'pendiente',
+            responsable: 'sin_asignar',
+            page: 1,
+            perPage: 10,
+        },
+    );
     assert.equal(
-        queryListado({ estado: 'pendiente', page: 3, perPage: 50 }),
-        'estado=pendiente&page=3&per_page=50',
+        queryListado({
+            estado: 'pendiente',
+            responsable: '3',
+            page: 3,
+            perPage: 50,
+        }),
+        'estado=pendiente&responsable=3&page=3&per_page=50',
     );
 });
 
@@ -115,6 +137,7 @@ await test('SU11 SolicitudesTable shows the list columns and keeps the query on 
     assert.match(fuente, /Título/);
     assert.match(fuente, /Tipo/);
     assert.match(fuente, /Estado/);
+    assert.match(fuente, /Responsable/);
     assert.match(fuente, /Unidad/);
     assert.match(fuente, /Ver detalle/);
     assert.match(fuente, /\/solicitudes\/\$\{solicitud\.id\}\?\$\{consulta\}/);
@@ -128,6 +151,21 @@ await test('SU12 empty list messages distinguish no records from no matches', ()
 
     assert.match(fuente, /No hay solicitudes\./);
     assert.match(fuente, /No hay coincidencias\./);
+    assert.match(fuente, /filtroResponsable\.value === 'todos'/);
+});
+
+await test('SU16 SolicitudesPanel syncs responsable filter with API and URL', () => {
+    const fuente = readFileSync(
+        new URL('../../src/components/SolicitudesPanel.vue', import.meta.url),
+        'utf8',
+    );
+
+    assert.match(fuente, /filtroResponsable/);
+    assert.match(fuente, /listarResponsables/);
+    assert.match(fuente, /listarSolicitudes/);
+    assert.match(fuente, /responsable:/);
+    assert.match(fuente, /sincronizarUrl/);
+    assert.match(fuente, /sin_asignar/);
 });
 
 await test('SU13 SelectorUnidades requests only active units with search and pagination', () => {

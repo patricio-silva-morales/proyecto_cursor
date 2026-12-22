@@ -50,7 +50,7 @@ Unificar la interfaz del proyecto, facilitando su uso sin modificar el backend n
 
 ## Restricciones
 
-Reutilizar los componentes del mantenedor (`App.vue`, `UnidadForm.vue`, `UnidadesTable.vue`). Aplicar el sistema visual de este documento. No reutilizar los estilos del starter ni su modo oscuro.
+Reutilizar los componentes del mantenedor (`UnidadesPanel.vue`, `UnidadForm.vue`, `UnidadesTable.vue`). Aplicar el sistema visual de este documento. No reutilizar los estilos del starter ni su modo oscuro.
 No modificar el contrato API.
 
 ## Aceptación

@@ -16,6 +16,11 @@ const page = usePage();
 const opciones = [
     { href: '/', etiqueta: 'Inicio', seccion: 'inicio' },
     { href: '/unidades', etiqueta: 'Unidades', seccion: 'unidades' },
+    {
+        href: '/responsables',
+        etiqueta: 'Responsables',
+        seccion: 'responsables',
+    },
     { href: '/solicitudes', etiqueta: 'Solicitudes', seccion: 'solicitudes' },
 ];
 
@@ -24,6 +29,10 @@ const seccionActual = computed(() => {
 
     if (ruta === '/unidades' || ruta.startsWith('/unidades/')) {
         return 'unidades';
+    }
+
+    if (ruta === '/responsables' || ruta.startsWith('/responsables/')) {
+        return 'responsables';
     }
 
     if (ruta === '/solicitudes' || ruta.startsWith('/solicitudes/')) {

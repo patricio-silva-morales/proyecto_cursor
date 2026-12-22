@@ -1,5 +1,6 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
+import { etiquetaResponsableSolicitud } from '../responsables.js';
 import { etiquetaEstado, etiquetaTipo } from '../solicitudes.js';
 
 defineProps({
@@ -21,6 +22,7 @@ defineProps({
             <div>Título</div>
             <div>Tipo</div>
             <div>Estado</div>
+            <div>Responsable</div>
             <div>Unidad</div>
             <div>Acciones</div>
         </div>
@@ -44,6 +46,10 @@ defineProps({
             <div class="unidades-celda">
                 <span class="unidades-dato">Estado</span>
                 {{ etiquetaEstado(solicitud.estado) }}
+            </div>
+            <div class="unidades-celda">
+                <span class="unidades-dato">Responsable</span>
+                {{ etiquetaResponsableSolicitud(solicitud.responsable) }}
             </div>
             <div class="unidades-celda">
                 <span class="unidades-dato">Unidad</span>

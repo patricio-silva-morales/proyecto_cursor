@@ -3,6 +3,7 @@ import { requestUnidades } from './unidadesApi.js';
 export function listarSolicitudes(opciones = {}) {
     const params = new URLSearchParams();
     params.set('estado', opciones.estado || 'todas');
+    params.set('responsable', opciones.responsable || 'todos');
     params.set('page', String(opciones.page || 1));
     params.set('per_page', String(opciones.perPage || 10));
 
@@ -30,5 +31,15 @@ export function cambiarEstadoSolicitud(id, estado) {
             'Content-Type': 'application/json',
         },
         body: JSON.stringify({ estado }),
+    });
+}
+
+export function asignarResponsableSolicitud(id, responsableId) {
+    return requestUnidades(`/api/solicitudes/${id}/responsable`, {
+        method: 'PATCH',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ responsable_id: responsableId }),
     });
 }

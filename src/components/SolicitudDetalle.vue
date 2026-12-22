@@ -1,11 +1,14 @@
 <script setup>
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
+import SelectorResponsables from './SelectorResponsables.vue';
 import {
+    asignarResponsableSolicitud,
     cambiarEstadoSolicitud,
     obtenerSolicitud,
 } from '../services/solicitudesApi.js';
 import { pedirConfirmacion } from '../confirmacion.js';
+import { etiquetaResponsableSolicitud } from '../responsables.js';
 import { etiquetaEstado, etiquetaTipo } from '../solicitudes.js';
 
 const props = defineProps({
@@ -24,6 +27,13 @@ const cargando = ref(false);
 const guardando = ref(false);
 const error = ref('');
 const mensajeExito = ref('');
+const selectorResponsableVisible = ref(false);
+
+const admiteAsignacion = computed(
+    () =>
+        solicitud.value &&
+        ['pendiente', 'en_proceso'].includes(solicitud.value.estado),
+);
 
 async function cargar() {
     cargando.value = true;
@@ -70,6 +80,59 @@ async function avanzar(estado) {
     solicitud.value = resultado.data;
     mensajeExito.value =
         estado === 'cerrada' ? 'Solicitud cerrada.' : 'Solicitud en proceso.';
+    selectorResponsableVisible.value = false;
+}
+
+function abrirSelectorResponsable() {
+    selectorResponsableVisible.value = true;
+    mensajeExito.value = '';
+    error.value = '';
+}
+
+function cancelarSelectorResponsable() {
+    selectorResponsableVisible.value = false;
+}
+
+async function confirmarAsignacion(responsable) {
+    const reasignando = Boolean(solicitud.value?.responsable);
+    const accion = reasignando ? 'Reasignar' : 'Asignar';
+    const titulo = reasignando
+        ? 'Reasignar responsable'
+        : 'Asignar responsable';
+
+    const aceptada = await pedirConfirmacion({
+        titulo,
+        accion,
+        registro: `${solicitud.value.folio} — ${responsable.nombre}`,
+        mensaje: reasignando
+            ? 'La solicitud quedará asignada al responsable seleccionado.'
+            : 'La solicitud quedará asignada al responsable seleccionado.',
+    });
+
+    if (!aceptada) {
+        return;
+    }
+
+    guardando.value = true;
+    mensajeExito.value = '';
+    error.value = '';
+
+    const resultado = await asignarResponsableSolicitud(
+        props.solicitudId,
+        responsable.id,
+    );
+    guardando.value = false;
+
+    if (!resultado.ok) {
+        error.value = resultado.message;
+        return;
+    }
+
+    solicitud.value = resultado.data;
+    selectorResponsableVisible.value = false;
+    mensajeExito.value = reasignando
+        ? 'Responsable reasignado.'
+        : 'Responsable asignado.';
 }
 
 onMounted(cargar);
@@ -128,9 +191,65 @@ onMounted(cargar);
                         {{ solicitud.unidad.nombre }}
                     </dd>
                 </div>
+                <div>
+                    <dt>Responsable</dt>
+                    <dd>
+                        {{
+                            etiquetaResponsableSolicitud(solicitud.responsable)
+                        }}
+                        <span
+                            v-if="
+                                solicitud.responsable &&
+                                !solicitud.responsable.activo
+                            "
+                            class="unidades-aviso"
+                        >
+                            (inactivo)
+                        </span>
+                    </dd>
+                </div>
             </dl>
 
+            <section
+                v-if="admiteAsignacion && selectorResponsableVisible"
+                class="unidades-formulario"
+            >
+                <h2 class="unidades-subtitulo">
+                    {{
+                        solicitud.responsable
+                            ? 'Reasignar responsable'
+                            : 'Asignar responsable'
+                    }}
+                </h2>
+                <SelectorResponsables
+                    :responsable-id="solicitud.responsable?.id ?? null"
+                    :deshabilitado="guardando"
+                    @seleccionar="confirmarAsignacion"
+                />
+                <div class="unidades-acciones">
+                    <button
+                        type="button"
+                        :disabled="guardando"
+                        @click="cancelarSelectorResponsable"
+                    >
+                        Cancelar
+                    </button>
+                </div>
+            </section>
+
             <div class="unidades-acciones">
+                <button
+                    v-if="admiteAsignacion && !selectorResponsableVisible"
+                    type="button"
+                    :disabled="guardando"
+                    @click="abrirSelectorResponsable"
+                >
+                    {{
+                        solicitud.responsable
+                            ? 'Reasignar responsable'
+                            : 'Asignar responsable'
+                    }}
+                </button>
                 <button
                     v-if="solicitud.estado === 'pendiente'"
                     class="unidades-primario"

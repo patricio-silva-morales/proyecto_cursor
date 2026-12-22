@@ -18,8 +18,15 @@ it('H3 resolves the home named route to /', function () {
     $this->get(route('home'))->assertOk();
 });
 
-it('II5 opens the three module routes', function () {
+it('II5 opens the four module routes', function () {
     $this->get('/')->assertOk();
     $this->get('/unidades')->assertOk();
+    $this->get('/responsables')->assertOk();
     $this->get('/solicitudes')->assertOk();
+});
+
+it('IR1 renders the Responsables Inertia component', function () {
+    $this->get('/responsables')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('Responsables'));
 });

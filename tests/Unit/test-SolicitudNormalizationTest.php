@@ -2,6 +2,7 @@
 
 use App\Http\Requests\StoreSolicitudRequest;
 use App\Http\Resources\SolicitudResource;
+use App\Models\Responsable;
 use App\Models\Solicitud;
 use App\Models\Unidad;
 use Illuminate\Http\Request;
@@ -81,7 +82,7 @@ it('SU4 allows only the defined state transitions', function () {
         ->and($cerrada->puedeTransicionarA(Solicitud::ESTADO_CERRADA))->toBeFalse();
 });
 
-it('SU5 exposes solicitud fields and the associated unidad', function () {
+it('SU5 exposes solicitud fields, unidad and responsable', function () {
     $unidad = new Unidad([
         'codigo' => 'ADM-01',
         'nombre' => 'Mesa de entrada',
@@ -115,6 +116,7 @@ it('SU5 exposes solicitud fields and the associated unidad', function () {
         'estado',
         'folio',
         'unidad',
+        'responsable',
         'created_at',
         'updated_at',
     ])
@@ -123,5 +125,21 @@ it('SU5 exposes solicitud fields and the associated unidad', function () {
             'id' => 7,
             'codigo' => 'ADM-01',
             'nombre' => 'Mesa de entrada',
-        ]);
+        ])
+        ->and($data['responsable'])->toBeNull();
+
+    $responsable = new Responsable([
+        'nombre' => 'Ana',
+        'activo' => true,
+    ]);
+    $responsable->id = 3;
+    $solicitud->setRelation('responsable', $responsable);
+
+    $conResponsable = (new SolicitudResource($solicitud))->resolve(Request::create('/api/solicitudes/1'));
+
+    expect($conResponsable['responsable'])->toBe([
+        'id' => 3,
+        'nombre' => 'Ana',
+        'activo' => true,
+    ]);
 });

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Responsable;
 use App\Models\Solicitud;
 use App\Models\Unidad;
 
@@ -556,4 +557,218 @@ it('R1 does not edit or delete a solicitud with PUT or DELETE', function () {
         ->assertJsonPath('data.folio', $creada['folio']);
 
     expect(Solicitud::query()->count())->toBe(1);
+});
+
+function crearResponsableSolicitud(string $nombre = 'Responsable Demo', bool $activo = true): Responsable
+{
+    return Responsable::query()->create([
+        'nombre' => $nombre,
+        'activo' => $activo,
+    ]);
+}
+
+it('SA1 includes responsable null on create and detail', function () {
+    $unidad = crearUnidadParaSolicitud();
+
+    $creada = $this->postJson('/api/solicitudes', payloadSolicitud($unidad))
+        ->assertCreated()
+        ->assertJsonPath('data.responsable', null)
+        ->json('data');
+
+    $this->getJson('/api/solicitudes/'.$creada['id'])
+        ->assertOk()
+        ->assertJsonPath('data.responsable', null);
+});
+
+it('SA2 assigns a responsable to a pendiente solicitud', function () {
+    $unidad = crearUnidadParaSolicitud();
+    $responsable = crearResponsableSolicitud();
+    $id = $this->postJson('/api/solicitudes', payloadSolicitud($unidad))->json('data.id');
+
+    $this->patchJson('/api/solicitudes/'.$id.'/responsable', [
+        'responsable_id' => $responsable->id,
+    ])
+        ->assertOk()
+        ->assertJsonPath('data.responsable.id', $responsable->id)
+        ->assertJsonPath('data.responsable.nombre', 'Responsable Demo')
+        ->assertJsonPath('data.estado', 'pendiente');
+
+    $this->getJson('/api/solicitudes?responsable='.$responsable->id)
+        ->assertOk()
+        ->assertJsonCount(1, 'data');
+});
+
+it('SA3 rejects an inactive responsable without changing the solicitud', function () {
+    $unidad = crearUnidadParaSolicitud();
+    $responsable = crearResponsableSolicitud('Inactivo', false);
+    $id = $this->postJson('/api/solicitudes', payloadSolicitud($unidad))->json('data.id');
+
+    $this->patchJson('/api/solicitudes/'.$id.'/responsable', [
+        'responsable_id' => $responsable->id,
+    ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['responsable_id']);
+
+    expect(Solicitud::query()->find($id)?->responsable_id)->toBeNull();
+});
+
+it('SA4 rejects assignment on a closed solicitud', function () {
+    $unidad = crearUnidadParaSolicitud();
+    $responsable = crearResponsableSolicitud();
+    $id = $this->postJson('/api/solicitudes', payloadSolicitud($unidad))->json('data.id');
+
+    $this->patchJson('/api/solicitudes/'.$id.'/estado', ['estado' => 'en_proceso']);
+    $this->patchJson('/api/solicitudes/'.$id.'/estado', ['estado' => 'cerrada']);
+
+    $this->patchJson('/api/solicitudes/'.$id.'/responsable', [
+        'responsable_id' => $responsable->id,
+    ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['responsable_id']);
+
+    expect(Solicitud::query()->find($id)?->responsable_id)->toBeNull();
+});
+
+it('SA5 reassigns without changing estado and idempotent assignment is stable', function () {
+    $unidad = crearUnidadParaSolicitud();
+    $uno = crearResponsableSolicitud('Uno');
+    $dos = crearResponsableSolicitud('Dos');
+    $id = $this->postJson('/api/solicitudes', payloadSolicitud($unidad))->json('data.id');
+
+    $this->patchJson('/api/solicitudes/'.$id.'/estado', ['estado' => 'en_proceso']);
+
+    $this->patchJson('/api/solicitudes/'.$id.'/responsable', [
+        'responsable_id' => $uno->id,
+    ])->assertOk()->assertJsonPath('data.estado', 'en_proceso');
+
+    $this->patchJson('/api/solicitudes/'.$id.'/responsable', [
+        'responsable_id' => $dos->id,
+    ])
+        ->assertOk()
+        ->assertJsonPath('data.responsable.id', $dos->id)
+        ->assertJsonPath('data.estado', 'en_proceso');
+
+    $this->patchJson('/api/solicitudes/'.$id.'/responsable', [
+        'responsable_id' => $dos->id,
+    ])
+        ->assertOk()
+        ->assertJsonPath('data.responsable.id', $dos->id);
+});
+
+it('SA6 filters sin_asignar and combines estado with responsable', function () {
+    $unidad = crearUnidadParaSolicitud();
+    $responsable = crearResponsableSolicitud();
+    $asignada = $this->postJson('/api/solicitudes', payloadSolicitud($unidad))->json('data.id');
+    $this->postJson('/api/solicitudes', payloadSolicitud($unidad, [
+        'titulo' => 'Otra solicitud',
+    ]));
+
+    $this->patchJson('/api/solicitudes/'.$asignada.'/responsable', [
+        'responsable_id' => $responsable->id,
+    ]);
+
+    $this->getJson('/api/solicitudes?responsable=sin_asignar')
+        ->assertOk()
+        ->assertJsonPath('meta.total', 1);
+
+    $this->getJson('/api/solicitudes?responsable='.$responsable->id.'&estado=pendiente')
+        ->assertOk()
+        ->assertJsonPath('meta.total', 1);
+});
+
+it('SA7 lists solicitudes for an inactive responsable', function () {
+    $unidad = crearUnidadParaSolicitud();
+    $responsable = crearResponsableSolicitud('Histórico', true);
+    $id = $this->postJson('/api/solicitudes', payloadSolicitud($unidad))->json('data.id');
+
+    $this->patchJson('/api/solicitudes/'.$id.'/responsable', [
+        'responsable_id' => $responsable->id,
+    ]);
+    $this->patchJson('/api/responsables/'.$responsable->id.'/estado', [
+        'activo' => false,
+    ]);
+
+    $this->getJson('/api/solicitudes?responsable='.$responsable->id)
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.responsable.activo', false);
+});
+
+it('SA8 returns 422 when only the responsable filter is invalid', function () {
+    $this->getJson('/api/solicitudes?responsable=invalido')
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['responsable']);
+});
+
+it('SA9 rejects reassignment after close and keeps the previous responsable', function () {
+    $unidad = crearUnidadParaSolicitud();
+    $original = crearResponsableSolicitud('Original');
+    $otro = crearResponsableSolicitud('Otro');
+    $id = $this->postJson('/api/solicitudes', payloadSolicitud($unidad))->json('data.id');
+
+    $this->patchJson('/api/solicitudes/'.$id.'/responsable', [
+        'responsable_id' => $original->id,
+    ])->assertOk();
+
+    $this->patchJson('/api/solicitudes/'.$id.'/estado', ['estado' => 'en_proceso']);
+    $this->patchJson('/api/solicitudes/'.$id.'/estado', ['estado' => 'cerrada']);
+
+    $this->patchJson('/api/solicitudes/'.$id.'/responsable', [
+        'responsable_id' => $otro->id,
+    ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['responsable_id']);
+
+    expect(Solicitud::query()->find($id)?->responsable_id)->toBe($original->id);
+});
+
+it('SA10 rejects assignment after the responsable was deactivated', function () {
+    $unidad = crearUnidadParaSolicitud();
+    $responsable = crearResponsableSolicitud('Temporal');
+    $id = $this->postJson('/api/solicitudes', payloadSolicitud($unidad))->json('data.id');
+
+    $this->patchJson('/api/responsables/'.$responsable->id.'/estado', [
+        'activo' => false,
+    ])->assertOk();
+
+    $this->patchJson('/api/solicitudes/'.$id.'/responsable', [
+        'responsable_id' => $responsable->id,
+    ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['responsable_id']);
+
+    expect(Solicitud::query()->find($id)?->responsable_id)->toBeNull();
+});
+
+it('SI16 returns 404 when assigning a responsable to a missing solicitud', function () {
+    $responsable = crearResponsableSolicitud();
+
+    $this->patchJson('/api/solicitudes/999/responsable', [
+        'responsable_id' => $responsable->id,
+    ])
+        ->assertNotFound()
+        ->assertExactJson(['message' => 'Solicitud no encontrada.']);
+});
+
+it('SI17 rejects missing invalid or non numeric responsable_id on assign', function () {
+    $unidad = crearUnidadParaSolicitud();
+    $id = $this->postJson('/api/solicitudes', payloadSolicitud($unidad))->json('data.id');
+
+    $this->patchJson('/api/solicitudes/'.$id.'/responsable', [])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['responsable_id']);
+
+    $this->patchJson('/api/solicitudes/'.$id.'/responsable', [
+        'responsable_id' => 'no-numerico',
+    ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['responsable_id']);
+
+    $this->patchJson('/api/solicitudes/'.$id.'/responsable', [
+        'responsable_id' => 999,
+    ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['responsable_id']);
+
+    expect(Solicitud::query()->find($id)?->responsable_id)->toBeNull();
 });

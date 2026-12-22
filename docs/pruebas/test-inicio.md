@@ -23,7 +23,9 @@ Definir las pruebas unitarias, de integración, de usabilidad y de aceptación d
 - `RefreshDatabase` en las pruebas Feature.
 - No usar `database/database.sqlite` en las pruebas automatizadas.
 - Inicio no lee ni escribe persistencia.
-- La spec prohíbe paquetes nuevos. Las unitarias de Vue y la usabilidad pueden hacerse de forma manual en el navegador.
+- Las reglas comunes del laboratorio están en [`AGENTS.md`](../../AGENTS.md).
+- Las unitarias de Vue y la usabilidad pueden hacerse de forma manual en el navegador.
+- En `tests/Unit/test-inicio.test.mjs`, cada caso usa `await test(...)` en el nivel del módulo.
 
 ## Orden
 
@@ -69,33 +71,33 @@ Comprueban la ruta, el layout y el paso a los otros módulos.
 
 Se observan en `/`, con el sistema visual de la mini-spec de UI. No modifican el backend.
 
-| Id   | Qué observar   | Criterio                                                            | Origen                  |
-| ---- | -------------- | ------------------------------------------------------------------- | ----------------------- |
-| IUS1 | Carga inicial  | Título Inicio, explicación breve y los dos accesos                  | Navegación, Inicio      |
-| IUS2 | Contenido      | No hay indicadores, tablas ni formularios                           | Navegación, Inicio      |
-| IUS3 | Menú y layout  | Comparte estructura con Unidades y Solicitudes; Inicio queda Actual | N1, N2                  |
-| IUS4 | Escritorio     | Menú lateral visible                                                | N4                      |
-| IUS5 | Móvil          | A 375 px hay menú desplegable; al elegir una opción se cierra       | N4                      |
-| IUS6 | Teclado y foco | Menú y los dos accesos se usan con teclado y foco visible           | Navegación, interacción |
-| IUS7 | Sistema visual | Mismos colores, tipografía, espaciado y radios que el resto         | UI                      |
-| IUS8 | Responsive     | A 375 px no hay scroll horizontal de página                         | UI                      |
+| Id   | Qué observar   | Criterio                                                            | Origen                  | Cobertura actual |
+| ---- | -------------- | ------------------------------------------------------------------- | ----------------------- | ---------------- |
+| IUS1 | Carga inicial  | Título Inicio, explicación breve y los dos accesos                  | Navegación, Inicio      | Cubierto         |
+| IUS2 | Contenido      | No hay indicadores, tablas ni formularios                           | Navegación, Inicio      | Cubierto         |
+| IUS3 | Menú y layout  | Comparte estructura con Unidades y Solicitudes; Inicio queda Actual | N1, N2                  | Cubierto         |
+| IUS4 | Escritorio     | Menú lateral visible                                                | N4                      | Cubierto         |
+| IUS5 | Móvil          | A 375 px hay menú desplegable; al elegir una opción se cierra       | N4                      | Cubierto         |
+| IUS6 | Teclado y foco | Menú y los dos accesos se usan con teclado y foco visible           | Navegación, interacción | Parcial          |
+| IUS7 | Sistema visual | Mismos colores, tipografía, espaciado y radios que el resto         | UI                      | Cubierto         |
+| IUS8 | Responsive     | A 375 px no hay scroll horizontal de página                         | UI                      | Cubierto         |
 
 ## Aceptación
 
 Se ejecutan sobre el laboratorio local.
 
-| Id  | Criterio                  | Cómo darlo por cumplido                                           |
-| --- | ------------------------- | ----------------------------------------------------------------- |
-| IN1 | Contenido de Inicio       | `/` muestra la explicación y los accesos a unidades y solicitudes |
-| IN2 | Sin funcionalidades extra | No aparecen indicadores ni el mantenedor                          |
-| N1  | Estructura común          | Inicio usa el mismo layout y estilos                              |
-| N2  | Sección actual            | El menú marca Inicio con texto y diferenciación visual            |
-| N3  | URL directa y recarga     | `/` funciona al abrirla y al recargar                             |
-| N4  | Menú                      | Escritorio y móvil permiten ir a los tres módulos                 |
-| N5  | Cambios sin guardar       | Navegar a Inicio no descarta el formulario en silencio            |
+| Id  | Criterio                  | Cómo darlo por cumplido                                           | Cobertura actual |
+| --- | ------------------------- | ----------------------------------------------------------------- | ---------------- |
+| IN1 | Contenido de Inicio       | `/` muestra la explicación y los accesos a unidades y solicitudes | Cubierto         |
+| IN2 | Sin funcionalidades extra | No aparecen indicadores ni el mantenedor                          | Cubierto         |
+| N1  | Estructura común          | Inicio usa el mismo layout y estilos                              | Cubierto         |
+| N2  | Sección actual            | El menú marca Inicio con texto y diferenciación visual            | Cubierto         |
+| N3  | URL directa y recarga     | `/` funciona al abrirla y al recargar                             | Cubierto         |
+| N4  | Menú                      | Escritorio y móvil permiten ir a los tres módulos                 | Cubierto         |
+| N5  | Cambios sin guardar       | Navegar a Inicio no descarta el formulario en silencio            | Cubierto         |
 
 ## Restricciones
 
 No agregar indicadores ni funciones que la spec deja fuera de Inicio.
-No agregar paquetes.
+Las reglas comunes del laboratorio están en [`AGENTS.md`](../../AGENTS.md).
 Las pruebas automatizadas de este plan están en `tests/Feature/test-InicioTest.php` y `tests/Unit/test-inicio.test.mjs`.

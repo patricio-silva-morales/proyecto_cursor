@@ -5,6 +5,7 @@ use Inertia\Inertia;
 
 Route::inertia('/', 'Welcome')->name('home');
 Route::inertia('/unidades', 'Unidades')->name('unidades');
+Route::inertia('/responsables', 'Responsables')->name('responsables');
 Route::inertia('/solicitudes', 'Solicitudes')->name('solicitudes');
 Route::get('/solicitudes/{solicitud}', function (string $solicitud) {
     return Inertia::render('Solicitudes', [
