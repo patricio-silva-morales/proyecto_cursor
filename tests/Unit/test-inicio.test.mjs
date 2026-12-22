@@ -15,7 +15,7 @@ const layout = readFileSync(
     'utf8',
 );
 
-test('IU1 Welcome shows the Inicio title, short text and module links', () => {
+await test('IU1 Welcome shows the Inicio title, short text and module links', () => {
     assert.match(welcome, /<h1 class="unidades-titulo">Inicio<\/h1>/);
     assert.match(
         welcome,
@@ -27,21 +27,21 @@ test('IU1 Welcome shows the Inicio title, short text and module links', () => {
     assert.match(welcome, /Consultar solicitudes/);
 });
 
-test('IU2 Welcome does not render lists, forms or indicators', () => {
+await test('IU2 Welcome does not render lists, forms or indicators', () => {
     assert.doesNotMatch(welcome, /<form/);
     assert.doesNotMatch(welcome, /UnidadesTable|SolicitudesTable|UnidadForm/);
     assert.doesNotMatch(welcome, /Nueva unidad|Nueva solicitud/);
     assert.doesNotMatch(welcome, /indicador/i);
 });
 
-test('IU3 AppMenu marks Inicio as the current section on /', () => {
+await test('IU3 AppMenu marks Inicio as the current section on /', () => {
     assert.match(menu, /href: '\/', etiqueta: 'Inicio', seccion: 'inicio'/);
     assert.match(menu, /return 'inicio'/);
     assert.match(menu, /aria-current/);
     assert.match(menu, /Actual/);
 });
 
-test('IU4 AppLayout shows the app name, menu and content slot', () => {
+await test('IU4 AppLayout shows the app name, menu and content slot', () => {
     assert.match(layout, /Gestión de Solicitudes/);
     assert.match(layout, /<AppMenu/);
     assert.match(layout, /<slot \/>/);

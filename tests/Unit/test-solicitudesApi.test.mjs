@@ -12,7 +12,7 @@ import {
     listarSolicitudes,
 } from '../../src/services/solicitudesApi.js';
 
-test('SU6 listarSolicitudes sends estado, page and per_page with defaults', async () => {
+await test('SU6 listarSolicitudes sends estado, page and per_page with defaults', async () => {
     const urls = [];
 
     globalThis.fetch = async (url) => {
@@ -32,7 +32,7 @@ test('SU6 listarSolicitudes sends estado, page and per_page with defaults', asyn
     assert.equal(urls[1], '/api/solicitudes?estado=cerrada&page=2&per_page=25');
 });
 
-test('SU7 crearSolicitud posts JSON and omits cantidad for mantenimiento payloads', async () => {
+await test('SU7 crearSolicitud posts JSON and omits cantidad for mantenimiento payloads', async () => {
     const llamadas = [];
 
     globalThis.fetch = async (url, options) => {
@@ -69,7 +69,7 @@ test('SU7 crearSolicitud posts JSON and omits cantidad for mantenimiento payload
     });
 });
 
-test('SU8 consultaListado and queryListado keep valid list params and restore defaults', () => {
+await test('SU8 consultaListado and queryListado keep valid list params and restore defaults', () => {
     assert.deepEqual(consultaListado('estado=cerrada&page=2&per_page=25'), {
         estado: 'cerrada',
         page: 2,
@@ -86,7 +86,7 @@ test('SU8 consultaListado and queryListado keep valid list params and restore de
     );
 });
 
-test('SU9 etiquetaTipo and etiquetaEstado show the Spanish labels', () => {
+await test('SU9 etiquetaTipo and etiquetaEstado show the Spanish labels', () => {
     assert.equal(etiquetaTipo('mantenimiento'), 'Mantenimiento');
     assert.equal(etiquetaTipo('insumos'), 'Insumos');
     assert.equal(etiquetaEstado('pendiente'), 'Pendiente');
@@ -94,7 +94,7 @@ test('SU9 etiquetaTipo and etiquetaEstado show the Spanish labels', () => {
     assert.equal(etiquetaEstado('cerrada'), 'Cerrada');
 });
 
-test('SU10 SolicitudForm shows cantidad only for insumos and omits it for mantenimiento', () => {
+await test('SU10 SolicitudForm shows cantidad only for insumos and omits it for mantenimiento', () => {
     const fuente = readFileSync(
         new URL('../../src/components/SolicitudForm.vue', import.meta.url),
         'utf8',
@@ -105,7 +105,7 @@ test('SU10 SolicitudForm shows cantidad only for insumos and omits it for manten
     assert.match(fuente, /tieneCambios/);
 });
 
-test('SU11 SolicitudesTable shows the list columns and keeps the query on detail links', () => {
+await test('SU11 SolicitudesTable shows the list columns and keeps the query on detail links', () => {
     const fuente = readFileSync(
         new URL('../../src/components/SolicitudesTable.vue', import.meta.url),
         'utf8',
@@ -120,7 +120,7 @@ test('SU11 SolicitudesTable shows the list columns and keeps the query on detail
     assert.match(fuente, /\/solicitudes\/\$\{solicitud\.id\}\?\$\{consulta\}/);
 });
 
-test('SU12 empty list messages distinguish no records from no matches', () => {
+await test('SU12 empty list messages distinguish no records from no matches', () => {
     const fuente = readFileSync(
         new URL('../../src/components/SolicitudesPanel.vue', import.meta.url),
         'utf8',
@@ -130,7 +130,7 @@ test('SU12 empty list messages distinguish no records from no matches', () => {
     assert.match(fuente, /No hay coincidencias\./);
 });
 
-test('SU13 SelectorUnidades requests only active units with search and pagination', () => {
+await test('SU13 SelectorUnidades requests only active units with search and pagination', () => {
     const fuente = readFileSync(
         new URL('../../src/components/SelectorUnidades.vue', import.meta.url),
         'utf8',

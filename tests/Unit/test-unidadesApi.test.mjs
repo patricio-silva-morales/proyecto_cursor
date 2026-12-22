@@ -5,11 +5,11 @@ import {
     requestUnidades,
 } from '../../src/services/unidadesApi.js';
 
-test('U5 listarUnidades trims q and omits the parameter when it is blank', async () => {
+await test('U5 listarUnidades trims q and omits the parameter when it is blank', async () => {
     const urls = [];
 
     globalThis.fetch = async (url) => {
-        urls.push(String(url));
+        urls.push(url instanceof Request ? url.url : `${url}`);
 
         return {
             ok: true,
@@ -30,7 +30,7 @@ test('U5 listarUnidades trims q and omits the parameter when it is blank', async
     assert.equal(urls[2], '/api/unidades?estado=todas&page=1&per_page=10');
 });
 
-test('U6 requestUnidades distinguishes success, validation, http and connection errors', async () => {
+await test('U6 requestUnidades distinguishes success, validation, http and connection errors', async () => {
     globalThis.fetch = async () => ({
         ok: true,
         status: 200,
