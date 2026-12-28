@@ -25,8 +25,8 @@ Registro de la incorporación de la rama **`j3/integracion`** al repositorio can
 | ------------------ | ----------------------------------------------------- | ------------------------------------------- |
 | Rama               | `backup/main-pre-integracion-j3-20261228` → `66e0490` | `main` antes del fast-forward               |
 | Etiqueta existente | `j3-base` → `d0c3d7e`                                 | Base pre-incremento j3                      |
-| Etiqueta nueva     | `j3-integrado-main` → _(commit de cierre en `main`)_  | Cierre integración Responsables en canónico |
-| Etiqueta nueva     | `j4-base` → _(mismo commit que cierre)_               | Punto de partida documentado para jornada 4 |
+| Etiqueta nueva     | `j3-integrado-main` → `1b1760e`                       | Cierre integración Responsables en canónico |
+| Etiqueta nueva     | `j4-base` → `1b1760e`                                 | Punto de partida documentado para jornada 4 |
 
 ## Cambio local no incluido en la fusión
 
