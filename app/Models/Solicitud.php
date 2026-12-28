@@ -103,6 +103,7 @@ class Solicitud extends Model
     {
         return [
             'cantidad' => 'integer',
+            'responsable_id' => 'integer',
         ];
     }
 }
