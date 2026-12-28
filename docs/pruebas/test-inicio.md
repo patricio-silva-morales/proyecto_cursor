@@ -49,15 +49,15 @@ Comprueban una pieza aislada, sin levantar la pantalla completa ni la base local
 
 Comprueban la ruta, el layout y el paso a los otros módulos.
 
-| Id  | Recorrido             | Qué verificar                                                                | Origen             | Cobertura actual |
-| --- | --------------------- | ---------------------------------------------------------------------------- | ------------------ | ---------------- |
-| II1 | `GET /`               | 200 e Inertia `Welcome`                                                      | Navegación N3      | Cubierto         |
-| II2 | Recarga de `/`        | Sigue mostrando Inicio                                                       | Navegación N3      | Cubierto         |
-| II3 | Administrar unidades  | Lleva a `/unidades`                                                          | Navegación, Inicio | Cubierto         |
-| II4 | Consultar solicitudes | Lleva a `/solicitudes`                                                       | Navegación, Inicio | Cubierto         |
+| Id  | Recorrido             | Qué verificar                                                                                         | Origen             | Cobertura actual |
+| --- | --------------------- | ----------------------------------------------------------------------------------------------------- | ------------------ | ---------------- |
+| II1 | `GET /`               | 200 e Inertia `Welcome`                                                                               | Navegación N3      | Cubierto         |
+| II2 | Recarga de `/`        | Sigue mostrando Inicio                                                                                | Navegación N3      | Cubierto         |
+| II3 | Administrar unidades  | Lleva a `/unidades`                                                                                   | Navegación, Inicio | Cubierto         |
+| II4 | Consultar solicitudes | Lleva a `/solicitudes`                                                                                | Navegación, Inicio | Cubierto         |
 | II5 | Menú                  | Inicio, Unidades, Responsables y Solicitudes abren `/`, `/unidades`, `/responsables` y `/solicitudes` | Navegación         | Cubierto         |
-| II6 | Atrás / Adelante      | Desde Inicio a otro módulo y volver conserva cada pantalla                   | Navegación         | Cubierto         |
-| II7 | Cambios sin guardar   | Desde un formulario sucio, ir a Inicio pide confirmación; Cancelar permanece | N5, confirmaciones | Cubierto         |
+| II6 | Atrás / Adelante      | Desde Inicio a otro módulo y volver conserva cada pantalla                                            | Navegación         | Cubierto         |
+| II7 | Cambios sin guardar   | Desde un formulario sucio, ir a Inicio pide confirmación; Cancelar permanece                          | N5, confirmaciones | Cubierto         |
 
 ### Casos Feature de la ruta
 
@@ -71,16 +71,16 @@ Comprueban la ruta, el layout y el paso a los otros módulos.
 
 Se observan en `/`, con el sistema visual de la mini-spec de UI. No modifican el backend.
 
-| Id   | Qué observar   | Criterio                                                            | Origen                  | Cobertura actual |
-| ---- | -------------- | ------------------------------------------------------------------- | ----------------------- | ---------------- |
-| IUS1 | Carga inicial  | Título Inicio, explicación breve y los dos accesos                  | Navegación, Inicio      | Cubierto         |
-| IUS2 | Contenido      | No hay indicadores, tablas ni formularios                           | Navegación, Inicio      | Cubierto         |
+| Id   | Qué observar   | Criterio                                                                          | Origen                  | Cobertura actual |
+| ---- | -------------- | --------------------------------------------------------------------------------- | ----------------------- | ---------------- |
+| IUS1 | Carga inicial  | Título Inicio, explicación breve y los dos accesos                                | Navegación, Inicio      | Cubierto         |
+| IUS2 | Contenido      | No hay indicadores, tablas ni formularios                                         | Navegación, Inicio      | Cubierto         |
 | IUS3 | Menú y layout  | Comparte estructura con Unidades, Responsables y Solicitudes; Inicio queda Actual | N1, N2                  | Cubierto         |
-| IUS4 | Escritorio     | Menú lateral visible                                                | N4                      | Cubierto         |
-| IUS5 | Móvil          | A 375 px hay menú desplegable; al elegir una opción se cierra       | N4                      | Cubierto         |
-| IUS6 | Teclado y foco | Menú y los dos accesos se usan con teclado y foco visible           | Navegación, interacción | Parcial          |
-| IUS7 | Sistema visual | Mismos colores, tipografía, espaciado y radios que el resto         | UI                      | Cubierto         |
-| IUS8 | Responsive     | A 375 px no hay scroll horizontal de página                         | UI                      | Cubierto         |
+| IUS4 | Escritorio     | Menú lateral visible                                                              | N4                      | Cubierto         |
+| IUS5 | Móvil          | A 375 px hay menú desplegable; al elegir una opción se cierra                     | N4                      | Cubierto         |
+| IUS6 | Teclado y foco | Menú y los dos accesos se usan con teclado y foco visible                         | Navegación, interacción | Parcial          |
+| IUS7 | Sistema visual | Mismos colores, tipografía, espaciado y radios que el resto                       | UI                      | Cubierto         |
+| IUS8 | Responsive     | A 375 px no hay scroll horizontal de página                                       | UI                      | Cubierto         |
 
 ## Aceptación
 

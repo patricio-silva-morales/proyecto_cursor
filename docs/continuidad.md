@@ -1,49 +1,50 @@
 # Continuidad
 
-Punto de retoma del **laboratorio jornada 3** con incremento **Responsables**. Reglas globales en [`AGENTS.md`](../contexto-j3/AGENTS.md). Detalle técnico en `arquitectura.md` y `diseno.md`.
+Punto de retoma del laboratorio. Reglas globales en [`AGENTS.md`](../contexto-j3/AGENTS.md). Detalle técnico en `arquitectura.md` y `diseno.md`.
 
-## Worktrees multiagente
+## Jornada 4 (línea base actual)
 
-Varias copias locales (`j3/integracion`, `j3-calidad`, ramas de especialistas). Entorno y ramas: [`preparacion-j3.md`](preparacion-j3.md). Comparación de ramas: [`comparacion-jornada3.md`](comparacion-jornada3.md).
+- **Repositorio canónico:** carpeta `proyecto1`, rama **`main`**.
+- **Origen de la base:** integración de `j3/integracion` registrada en [`integracion-j3.md`](integracion-j3.md); etiqueta git **`j4-base`** (mismo commit que `j3-integrado-main`).
+- **Alcance heredado:** Inicio, Unidades, **Responsables**, Solicitudes (asignación, filtros, menú de cuatro módulos).
+- **Siguiente incremento:** definir mini-spec y plan en `contexto-j3/` o `docs/` antes de codificar; mantener monolito Laravel + Inertia + API JSON según [`AGENTS.md`](../contexto-j3/AGENTS.md).
 
 ## Base experimental
 
-SQLite dedicado **`database/jornada3.sqlite`**. Esquema: Inicio, Unidades, Solicitudes y **Responsables** (`responsables`, `solicitudes.responsable_id`).
+SQLite **`database/jornada3.sqlite`**. Esquema: unidades, responsables, solicitudes (`responsables`, `solicitudes.responsable_id`).
 
-- Esquema: `php artisan migrate` (sin `migrate:fresh` en bases ajenas).
+- Esquema: `php artisan migrate` (sin `migrate:fresh` ni borrar datos de laboratorio).
 - Datos ficticios: `php artisan db:seed` (`LaboratorioSeeder`) — manual.
 
-## Funcionalidades terminadas
+## Funcionalidades terminadas (jornada 3 cerrada en `main`)
 
-- **Inicio** (`/`): acceso a unidades y solicitudes; sin enlace a responsables (`mini-spec-navegacion.md`).
+- **Inicio** (`/`): acceso a unidades y solicitudes; sin enlace directo a responsables.
 - **Unidades** (`/unidades`): catálogo según `mini-spec-unidades.md`.
-- **Responsables** (`/responsables`): alta, listado, búsqueda, filtro de actividad, paginación, activar/desactivar (`mini-spec-responsables.md`, `mini-spec-ui.md`).
-- **Solicitudes** (`/solicitudes`, `/solicitudes/{id}`): incremento con columna y filtro **responsable**, asignación en detalle (`mini-spec-solicitudes.md`).
-- **Navegación:** menú Inicio → Unidades → **Responsables** → Solicitudes; `confirmacion.js` incluye `/responsables` (`mini-spec-navegacion.md`, `mini-spec-confirmaciones.md`).
-- **Seguridad de laboratorio:** CORS, throttle en **unidades**, **responsables** y **solicitudes**, origen en mutaciones, escape de `q`. Sin login.
+- **Responsables** (`/responsables`): catálogo y activar/desactivar (`mini-spec-responsables.md`).
+- **Solicitudes** (`/solicitudes`, detalle): filtro y columna responsable, `PATCH …/responsable` (`mini-spec-solicitudes.md`).
+- **Navegación:** Inicio → Unidades → Responsables → Solicitudes; `confirmacion.js` incluye `/responsables`.
+- **Seguridad de laboratorio:** CORS, throttle en tres APIs, origen en mutaciones, escape de `q`. Sin login.
 
-## Contratos API (activos)
+## Contratos API
 
-Mini-specs operativas en `especificaciones/` (espejo de `contexto-j3/especificaciones/`).
+Mini-specs en `especificaciones/` (espejo de `contexto-j3/especificaciones/`).
 
-- **Unidades:** `especificaciones/mini-spec-unidades.md` — `/api/unidades`.
-- **Responsables:** `especificaciones/mini-spec-responsables.md` — `/api/responsables`; asignación `PATCH /api/solicitudes/{id}/responsable`. Reglas: [`reglas-asignacion.md`](reglas-asignacion.md).
-- **Solicitudes:** `especificaciones/mini-spec-solicitudes.md` — listado con `estado` y `responsable`; parámetros de listado inválidos → **422**; recurso inexistente en URL → **404**.
+- **Unidades:** `/api/unidades`
+- **Responsables:** `/api/responsables`; asignación `PATCH /api/solicitudes/{id}/responsable`; reglas en [`reglas-asignacion.md`](reglas-asignacion.md)
+- **Solicitudes:** listado con `estado` y `responsable`; listados inválidos → **422**; recurso inexistente en URL → **404**
 
-## Pruebas
+## Pruebas (`main`, 28 dic 2026)
 
-- Feature/Unit API: SQLite en memoria (`phpunit.xml`, `force="true"`).
-- **`j3/integracion` (28 dic 2026):** `php artisan test` **124/124**; `node --test tests/Unit/*.test.mjs` **33/33** (responsables, solicitudes, inicio, unidades).
-- **Informe A5 (`j3-calidad`):** histórico de desalineación de contratos antes de cerrar A3 — ver [`pruebas/pruebas-aceptacion-jornada3.md`](pruebas/pruebas-aceptacion-jornada3.md).
-- **Planes:** `pruebas/test-unidades.md`, `test-solicitudes.md`, `test-inicio.md`, **`test-responsables.md`**.
-- **Archivo:** `tests/evaluacion-responsables/` (referencia histórica; no corre en CI).
-- **Aceptación UI A1–A12:** **pendiente** (recorrido manual; Node solo valida fuentes).
-- **`composer ci:check`:** ejecutar tras Pest verde; puede requerir `vp check` en markdown.
+- SQLite en memoria en automatizados (`phpunit.xml`, `force="true"`).
+- `php artisan test`: **124/124**
+- `node --test tests/Unit/*.test.mjs`: **33/33**
+- `composer ci:check`: verde tras `--memory-limit=512M` en PHPStan (ver `integracion-j3.md`)
+- Planes: `pruebas/test-unidades.md`, `test-solicitudes.md`, `test-inicio.md`, `test-responsables.md`
+- **Pendiente manual:** aceptación UI **A1–A12** e **IUS6** (foco/teclado)
 
-## Pendientes
+## Histórico multiagente (j3)
 
-- Recorrido manual **A1–A12** (mínimo A8, query al volver, responsive, teclado).
-- Confirmar **IUS6** y foco en menú (inicio / unidades / responsables / solicitudes).
+Worktrees y ramas `j3/*`: [`preparacion-j3.md`](preparacion-j3.md), [`comparacion-jornada3.md`](comparacion-jornada3.md), [`plan-multiagente.md`](plan-multiagente.md).
 
 ## Arranque
 
@@ -51,6 +52,6 @@ Backend: `php artisan serve --host=127.0.0.1 --port=8000`
 
 Frontend: `npm run dev`
 
-Verificación: `composer ci:check` o `composer test` + `node --test tests/Unit/*.test.mjs`
+Verificación: `composer ci:check`
 
 Aplicación: `http://127.0.0.1:8000/` — `/unidades`, `/responsables`, `/solicitudes`

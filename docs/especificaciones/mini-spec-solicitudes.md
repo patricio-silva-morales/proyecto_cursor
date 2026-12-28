@@ -81,7 +81,7 @@ S5: Mostrar detalle, unidad asociada y responsable (`null` o nombre)
 S6: Aceptar solo las transiciones permitidas  
 S7: Conservar solicitudes al desactivar la unidad  
 S8: Acceder desde el menú y mediante URL directa  
-S9: Mantener las funcionalidades de unidades  
+S9: Mantener las funcionalidades de unidades
 
 Criterios de responsables (A1–A12): `mini-spec-responsables.md`.
 

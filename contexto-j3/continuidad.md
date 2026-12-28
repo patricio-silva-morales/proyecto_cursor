@@ -1,27 +1,17 @@
-# Continuidad (contexto jornada 3)
+# Continuidad (contexto)
 
-Resumen para agentes que trabajan desde `contexto-j3/`. **Estado operativo por worktree:** [`../docs/continuidad.md`](../docs/continuidad.md). Diseño y capas: `arquitectura.md`, [`../docs/diseno.md`](../docs/diseno.md).
+Resumen para agentes en `contexto-j3/`. **Estado canónico:** rama **`main`** en `proyecto1` — ver [`../docs/continuidad.md`](../docs/continuidad.md) y [`../docs/integracion-j3.md`](../docs/integracion-j3.md).
 
-Reglas globales: [`AGENTS.md`](AGENTS.md).
+Reglas: [`AGENTS.md`](AGENTS.md).
 
-## Incremento Responsables (implementado)
+## Jornada 4
 
-- Esquema: `responsables`, `solicitudes.responsable_id` en `database/jornada3.sqlite`.
-- Rutas: `/responsables`; APIs `/api/responsables` y `PATCH /api/solicitudes/{id}/responsable`.
-- Menú: Inicio → Unidades → **Responsables** → Solicitudes (Inicio sin enlace directo a responsables).
-- Contratos: `especificaciones/mini-spec-responsables.md`, `mini-spec-solicitudes.md` (extensión listado/asignación), `reglas-asignacion.md`.
-- Plan multiagente: `plan-multiagente.md` (checklist e hitos A1–A5).
+- Etiqueta de partida: **`j4-base`** en `main` (Responsables integrado).
+- Nuevo incremento: nueva mini-spec y plan antes de implementar.
 
-## Pruebas y comparación
+## Jornada 3 (cerrada)
 
-- Planes: espejo en [`../docs/pruebas/`](../docs/pruebas/) (`test-responsables.md`, etc.).
-- **`j3/integracion`:** Pest **124/124**, Node **33/33** (28 dic 2026).
-- Individual vs integración: [`../docs/comparacion-jornada3.md`](../docs/comparacion-jornada3.md).
-
-## Pendientes de laboratorio
-
-- Aceptación manual **A1–A12** y **IUS6** (foco/teclado).
-- Worktrees y herramientas: [`../docs/preparacion-j3.md`](../docs/preparacion-j3.md).
+Responsables en producción de laboratorio: rutas, APIs, menú, pruebas **124** Pest / **33** Node en `main`.
 
 ## Arranque
 

@@ -4,12 +4,12 @@ Registro de entorno local para el plan multiagente (diciembre 2026). Reglas glob
 
 ## Herramientas comprobadas
 
-| Herramienta | Versión |
-| --- | --- |
-| PHP | 8.3.33 |
-| Composer | 2.5.8 |
-| Node | v24.15.0 |
-| npm | 11.12.1 |
+| Herramienta | Versión  |
+| ----------- | -------- |
+| PHP         | 8.3.33   |
+| Composer    | 2.5.8    |
+| Node        | v24.15.0 |
+| npm         | 11.12.1  |
 
 Gestor JS: **npm** (`package-lock.json` en cada copia). Instalación: `npm ci` (sin regenerar el lock).
 
@@ -17,14 +17,14 @@ Gestor JS: **npm** (`package-lock.json` en cada copia). Instalación: `npm ci` (
 
 Salida de `git worktree list` (raíz `proyecto1` en `main`):
 
-| Carpeta | Rama | Rol plan |
-| --- | --- | --- |
-| `C:/Proyectos/Cursor-ia/j3-individual` | `j3/individual` | Integrador |
+| Carpeta                                 | Rama             | Rol plan    |
+| --------------------------------------- | ---------------- | ----------- |
+| `C:/Proyectos/Cursor-ia/j3-individual`  | `j3/individual`  | Integrador  |
 | `C:/Proyectos/Cursor-ia/j3-integracion` | `j3/integracion` | Integración |
-| `C:/Proyectos/Cursor-ia/j3-datos` | `j3/datos` | Datos |
-| `C:/Proyectos/Cursor-ia/j3-api` | `j3/api` | API |
-| `C:/Proyectos/Cursor-ia/j3-frontend` | `j3/frontend` | Frontend |
-| `C:/Proyectos/Cursor-ia/j3-calidad` | `j3/calidad` | Calidad |
+| `C:/Proyectos/Cursor-ia/j3-datos`       | `j3/datos`       | Datos       |
+| `C:/Proyectos/Cursor-ia/j3-api`         | `j3/api`         | API         |
+| `C:/Proyectos/Cursor-ia/j3-frontend`    | `j3/frontend`    | Frontend    |
+| `C:/Proyectos/Cursor-ia/j3-calidad`     | `j3/calidad`     | Calidad     |
 
 Todas las correspondencias coinciden con el mapa acordado (`j3-*` → `j3/…`). Commit común al preparar: `d0c3d7e`.
 
@@ -40,14 +40,14 @@ Todas las correspondencias coinciden con el mapa acordado (`j3-*` → `j3/…`).
 
 ## Estado por worktree
 
-| Worktree | Rama | Dependencias | Base SQLite | Comprobaciones | Estado |
-| --- | --- | --- | --- | --- | --- |
-| j3-individual | j3/individual | vendor + node_modules; locks sin cambios en git | `database/jornada3.sqlite` (local) | migrate OK; `npm run build`; Pest **105/105** (28 dic 2026) | **Listo** |
-| j3-integracion | j3/integracion | idem | idem | idem; Pest **124/124**; Node **33/33** | **Listo** |
-| j3-datos | j3/datos | idem | idem | idem | **Listo** |
-| j3-api | j3/api | idem | idem | idem | **Listo** |
-| j3-frontend | j3/frontend | idem | idem | idem | **Listo** |
-| j3-calidad | j3/calidad | idem | idem | idem | **Listo** |
+| Worktree       | Rama           | Dependencias                                    | Base SQLite                        | Comprobaciones                                              | Estado    |
+| -------------- | -------------- | ----------------------------------------------- | ---------------------------------- | ----------------------------------------------------------- | --------- |
+| j3-individual  | j3/individual  | vendor + node_modules; locks sin cambios en git | `database/jornada3.sqlite` (local) | migrate OK; `npm run build`; Pest **105/105** (28 dic 2026) | **Listo** |
+| j3-integracion | j3/integracion | idem                                            | idem                               | idem; Pest **124/124**; Node **33/33**                      | **Listo** |
+| j3-datos       | j3/datos       | idem                                            | idem                               | idem                                                        | **Listo** |
+| j3-api         | j3/api         | idem                                            | idem                               | idem                                                        | **Listo** |
+| j3-frontend    | j3/frontend    | idem                                            | idem                               | idem                                                        | **Listo** |
+| j3-calidad     | j3/calidad     | idem                                            | idem                               | idem                                                        | **Listo** |
 
 **Sincronización (dic. 2026):** se copiaron desde `proyecto1` rutas, backend responsables, front, migraciones, docs y tests; se eliminó `routes/settings.php` stub; en cada copia: `composer install`, `php artisan migrate`, `npm ci`, `npm run build`.
 

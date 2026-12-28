@@ -10,7 +10,7 @@ Navegación con Inertia, sin Vue Router. Todas las pantallas usan `AppLayout.vue
 | ------------------- | -------------------------------------------------------------- |
 | `/`                 | Inicio: título, texto breve y accesos a unidades y solicitudes |
 | `/unidades`         | Mantenedor de unidades administrativas                         |
-| `/responsables`   | Catálogo de responsables (alta, filtros, activar/desactivar)   |
+| `/responsables`     | Catálogo de responsables (alta, filtros, activar/desactivar)   |
 | `/solicitudes`      | Listado y alta de solicitudes                                  |
 | `/solicitudes/{id}` | Detalle, asignación de responsable y transiciones de estado    |
 
@@ -72,24 +72,24 @@ En alta el botón principal dice **Guardar unidad**; en edición, **Guardar camb
 
 ## Módulo responsables
 
-| Componente               | Rol                                                           |
-| ------------------------ | ------------------------------------------------------------- |
-| `ResponsablesPanel.vue`  | Encabezado, alta, búsqueda, filtro de actividad y paginación |
-| `ResponsableForm.vue`    | Alta de responsable (solo nombre)                             |
-| `ResponsablesTable.vue`  | Nombre, estado y Activar/Desactivar                           |
+| Componente                 | Rol                                                            |
+| -------------------------- | -------------------------------------------------------------- |
+| `ResponsablesPanel.vue`    | Encabezado, alta, búsqueda, filtro de actividad y paginación   |
+| `ResponsableForm.vue`      | Alta de responsable (solo nombre)                              |
+| `ResponsablesTable.vue`    | Nombre, estado y Activar/Desactivar                            |
 | `SelectorResponsables.vue` | Solo responsables activos; búsqueda y paginación en asignación |
 
 Desactivar pide confirmación propia; activar no. No hay edición de nombre ni baja de registros.
 
 ## Módulo solicitudes
 
-| Componente             | Rol                                                          |
-| ---------------------- | ------------------------------------------------------------ |
-| `SolicitudesPanel.vue` | Listado, filtros, paginación y alta                          |
-| `SolicitudesTable.vue` | Columnas de listado y enlace al detalle con query conservada |
-| `SolicitudForm.vue`    | Alta; cantidad solo visible para insumos                     |
+| Componente             | Rol                                                                |
+| ---------------------- | ------------------------------------------------------------------ |
+| `SolicitudesPanel.vue` | Listado, filtros, paginación y alta                                |
+| `SolicitudesTable.vue` | Columnas de listado y enlace al detalle con query conservada       |
+| `SolicitudForm.vue`    | Alta; cantidad solo visible para insumos                           |
 | `SolicitudDetalle.vue` | Detalle, unidad, responsable asignado, selector y cambio de estado |
-| `SelectorUnidades.vue` | Unidades activas con búsqueda y paginación en el formulario  |
+| `SelectorUnidades.vue` | Unidades activas con búsqueda y paginación en el formulario        |
 
 El listado muestra columna **Responsable** y filtro por responsable. En detalle, asignar o reasignar solo en `pendiente` o `en_proceso` con confirmación; la persona asignada inactiva sigue visible en lectura.
 

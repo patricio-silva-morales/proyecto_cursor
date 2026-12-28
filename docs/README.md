@@ -11,6 +11,7 @@
     - `pruebas/pruebas-aceptacion-jornada3.md`: informe A5/A1 — API vs UI, worktrees `j3-calidad` / `j3/integracion`.
 - `reglas-asignacion.md`: reglas de negocio para asignación de responsables.
 - `plan-multiagente.md`: espejo operativo del plan A1–A5 (canónico en `contexto-j3/`).
-- `continuidad.md`: estado del laboratorio, suite activa, pendientes de aceptación manual y arranque.
+- `continuidad.md`: estado del laboratorio, suite activa, jornada 4 y arranque.
+- `integracion-j3.md`: registro de fusión `j3/integracion` → `main`, verificación y etiquetas.
 - `comparacion-jornada3.md`: registro Individual vs Multiagente y hallazgos de revisión.
 - `preparacion-j3.md`: worktrees multiagente (si aplica).

@@ -30,23 +30,23 @@ Rutas web: `/`, `/unidades`, `/responsables`, `/solicitudes`, `/solicitudes/{id}
 
 ## Capas
 
-| Capa | Responsabilidad | Piezas principales |
-| --- | --- | --- |
-| Entrada web | Rutas Inertia | `routes/web.php`, `resources/js/pages/*.vue` |
-| Interfaz | Layout, menú, paneles por módulo | `src/layouts/AppLayout.vue`, `src/components/*Panel.vue`, `AppMenu.vue` |
-| Cliente HTTP | `fetch`, errores JSON | `src/services/unidadesApi.js`, `responsablesApi.js`, `solicitudesApi.js` |
-| API | Throttle, CORS, origen en mutaciones | `routes/api.php`, `VerificarOrigenLaboratorio` |
-| Aplicación | Validación, Resources, orquestación | Form Requests, `*Controller`, `*Resource` |
-| Dominio | Modelos y reglas no triviales | `Unidad`, `Responsable`, `Solicitud`, `AsignarResponsableSolicitud` |
-| Persistencia | Migraciones y SQLite | `database/migrations`, `database/jornada3.sqlite` |
+| Capa         | Responsabilidad                      | Piezas principales                                                       |
+| ------------ | ------------------------------------ | ------------------------------------------------------------------------ |
+| Entrada web  | Rutas Inertia                        | `routes/web.php`, `resources/js/pages/*.vue`                             |
+| Interfaz     | Layout, menú, paneles por módulo     | `src/layouts/AppLayout.vue`, `src/components/*Panel.vue`, `AppMenu.vue`  |
+| Cliente HTTP | `fetch`, errores JSON                | `src/services/unidadesApi.js`, `responsablesApi.js`, `solicitudesApi.js` |
+| API          | Throttle, CORS, origen en mutaciones | `routes/api.php`, `VerificarOrigenLaboratorio`                           |
+| Aplicación   | Validación, Resources, orquestación  | Form Requests, `*Controller`, `*Resource`                                |
+| Dominio      | Modelos y reglas no triviales        | `Unidad`, `Responsable`, `Solicitud`, `AsignarResponsableSolicitud`      |
+| Persistencia | Migraciones y SQLite                 | `database/migrations`, `database/jornada3.sqlite`                        |
 
 ## APIs y límites
 
-| Grupo | Prefijo | Throttle (por IP) | Controlador |
-| --- | --- | --- | --- |
-| Unidades | `/api/unidades` | `unidades` — 120/min | `UnidadController` |
+| Grupo        | Prefijo             | Throttle (por IP)        | Controlador             |
+| ------------ | ------------------- | ------------------------ | ----------------------- |
+| Unidades     | `/api/unidades`     | `unidades` — 120/min     | `UnidadController`      |
 | Responsables | `/api/responsables` | `responsables` — 120/min | `ResponsableController` |
-| Solicitudes | `/api/solicitudes` | `solicitudes` — 120/min | `SolicitudController` |
+| Solicitudes  | `/api/solicitudes`  | `solicitudes` — 120/min  | `SolicitudController`   |
 
 Listados inválidos (`activo`, `estado`, `responsable`, `page`, `per_page`): **422** con `message` y `errors` (incremento responsables). Recursos inexistentes en URL de detalle o PATCH de estado/asignación: **404** donde la mini-spec lo indica.
 
@@ -70,22 +70,22 @@ Listados inválidos (`activo`, `estado`, `responsable`, `page`, `per_page`): **4
 
 ## Datos (resumen)
 
-| Tabla | Uso |
-| --- | --- |
-| `unidades` | Catálogo con `codigo`, `nombre`, `activa` |
-| `responsables` | Catálogo con `nombre`, `activo` |
-| `solicitudes` | Casos con `unidad_id`, `responsable_id` nullable, tipo, estado, folio |
+| Tabla          | Uso                                                                   |
+| -------------- | --------------------------------------------------------------------- |
+| `unidades`     | Catálogo con `codigo`, `nombre`, `activa`                             |
+| `responsables` | Catálogo con `nombre`, `activo`                                       |
+| `solicitudes`  | Casos con `unidad_id`, `responsable_id` nullable, tipo, estado, folio |
 
 Pruebas automatizadas de API usan SQLite **en memoria** (`phpunit.xml`).
 
 ## Seguridad del laboratorio
 
-| Control | Comportamiento |
-| --- | --- |
-| CORS | Orígenes locales (p. ej. 8000, 5173/5174) |
-| Origen | POST/PUT/PATCH con origen no permitido → 403 |
-| Límite | 120 req/min por grupo API |
-| Búsqueda | Escape de comodines `LIKE` en `q` |
+| Control  | Comportamiento                               |
+| -------- | -------------------------------------------- |
+| CORS     | Orígenes locales (p. ej. 8000, 5173/5174)    |
+| Origen   | POST/PUT/PATCH con origen no permitido → 403 |
+| Límite   | 120 req/min por grupo API                    |
+| Búsqueda | Escape de comodines `LIKE` en `q`            |
 
 ## Pruebas y análisis
 

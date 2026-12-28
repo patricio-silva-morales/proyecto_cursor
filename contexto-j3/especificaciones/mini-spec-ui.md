@@ -81,5 +81,5 @@ Componentes por módulo: `UnidadesPanel.vue`, `UnidadForm.vue`, `UnidadesTable.v
 3. Nueva unidad, Buscar, filtro, Editar, Activar/Desactivar, Guardar y Cancelar se alcanzan y activan con teclado, con foco visible.
 4. Un 422 muestra cada mensaje junto a su campo y conserva los valores.
 5. Durante el guardado no se puede reenviar; tras actualizar se conservan `q` y el filtro de estado.
-6. El frontend compila y se mantienen listar, crear, editar, buscar, activar, desactivar y CA8 en unidades.  
+6. El frontend compila y se mantienen listar, crear, editar, buscar, activar, desactivar y CA8 en unidades.
 7. Responsables y solicitudes (incluida asignación cuando aplique) siguen el mismo criterio visual: foco, 422 por campo, guardado sin doble envío y éxito tras la API.

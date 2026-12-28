@@ -19,13 +19,13 @@ Incremento sobre la base jornada 3 (`database/jornada3.sqlite`). Contrato normat
 
 ## Agentes y responsabilidades
 
-| Agente | Rol |
-|--------|-----|
+| Agente | Rol                                                                                                                                                          |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **A1** | Integración transversal: rutas Laravel, menú, confirmaciones de navegación, throttle, documentación operativa, regeneración Wayfinder tras cambios de rutas. |
-| **A2** | Dominio y persistencia: modelo `Responsable`, migraciones, relación en `Solicitud`, **Action** de asignación. |
-| **A3** | Capa HTTP JSON: Form Requests, controladores API, Resources; extensión del contrato de solicitudes (listado, detalle, assign). |
-| **A4** | Cliente Vue/Inertia: página, paneles, selector, servicios `fetch`, ajustes en solicitudes (columna, filtro, detalle). |
-| **A5** | Pruebas Pest/Node, plan `docs/pruebas/test-responsables.md`, promoción desde `tests/evaluacion-responsables/`, aceptación A1–A12 y regresión S9. |
+| **A2** | Dominio y persistencia: modelo `Responsable`, migraciones, relación en `Solicitud`, **Action** de asignación.                                                |
+| **A3** | Capa HTTP JSON: Form Requests, controladores API, Resources; extensión del contrato de solicitudes (listado, detalle, assign).                               |
+| **A4** | Cliente Vue/Inertia: página, paneles, selector, servicios `fetch`, ajustes en solicitudes (columna, filtro, detalle).                                        |
+| **A5** | Pruebas Pest/Node, plan `docs/pruebas/test-responsables.md`, promoción desde `tests/evaluacion-responsables/`, aceptación A1–A12 y regresión S9.             |
 
 ---
 
@@ -33,77 +33,77 @@ Incremento sobre la base jornada 3 (`database/jornada3.sqlite`). Contrato normat
 
 ### A1 — exclusivo (incluye **compartidos reservados**)
 
-| Archivo | Notas |
-|---------|--------|
-| `routes/web.php` | Añadir `/responsables` → `Responsables`. |
-| `routes/api.php` | Grupo `throttle:responsables` y rutas a controladores (referencias que implementa A3). |
-| `app/Providers/AppServiceProvider.php` | `RateLimiter::for('responsables', …)`. |
-| `src/components/AppMenu.vue` | Entrada Responsables y detección de sección. |
-| `src/confirmacion.js` | Ruta interna `/responsables` en navegación protegida. |
-| `docs/continuidad.md` | Estado del módulo, BD, pruebas. |
-| `docs/arquitectura.md` | Diagrama, capas, tercera API. |
-| `docs/README.md` | Índice de planes de prueba. |
-| `resources/js/routes/*`, `resources/js/actions/*` | Solo vía `php artisan wayfinder:generate` tras merge de rutas. |
+| Archivo                                           | Notas                                                                                  |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `routes/web.php`                                  | Añadir `/responsables` → `Responsables`.                                               |
+| `routes/api.php`                                  | Grupo `throttle:responsables` y rutas a controladores (referencias que implementa A3). |
+| `app/Providers/AppServiceProvider.php`            | `RateLimiter::for('responsables', …)`.                                                 |
+| `src/components/AppMenu.vue`                      | Entrada Responsables y detección de sección.                                           |
+| `src/confirmacion.js`                             | Ruta interna `/responsables` en navegación protegida.                                  |
+| `docs/continuidad.md`                             | Estado del módulo, BD, pruebas.                                                        |
+| `docs/arquitectura.md`                            | Diagrama, capas, tercera API.                                                          |
+| `docs/README.md`                                  | Índice de planes de prueba.                                                            |
+| `resources/js/routes/*`, `resources/js/actions/*` | Solo vía `php artisan wayfinder:generate` tras merge de rutas.                         |
 
 **Lectura permitida, sin editar:** resto del repo.
 
 ### A2 — exclusivo
 
-| Archivo |
-|---------|
-| `app/Models/Responsable.php` |
-| `app/Actions/AsignarResponsableSolicitud.php` (nombre acordado) |
-| `database/migrations/*_create_responsables_table.php` |
-| `database/migrations/*_add_responsable_id_to_solicitudes_table.php` |
+| Archivo                                                                                                                |
+| ---------------------------------------------------------------------------------------------------------------------- |
+| `app/Models/Responsable.php`                                                                                           |
+| `app/Actions/AsignarResponsableSolicitud.php` (nombre acordado)                                                        |
+| `database/migrations/*_create_responsables_table.php`                                                                  |
+| `database/migrations/*_add_responsable_id_to_solicitudes_table.php`                                                    |
 | Cambios en `app/Models/Solicitud.php` (`responsable_id`, relación `responsable()`, eager load en `buscar()` si aplica) |
 
 ### A3 — exclusivo
 
-| Archivo |
-|---------|
-| `app/Http/Controllers/Api/ResponsableController.php` |
-| `app/Http/Requests/StoreResponsableRequest.php` |
-| `app/Http/Requests/IndexResponsableRequest.php` |
-| `app/Http/Requests/ResponsableFormRequest.php` (si se factoriza) |
-| `app/Http/Requests/UpdateResponsableEstadoRequest.php` |
-| `app/Http/Requests/UpdateSolicitudResponsableRequest.php` |
-| `app/Http/Resources/ResponsableResource.php` |
-| Cambios en `app/Http/Controllers/Api/SolicitudController.php` |
-| Cambios en `app/Http/Requests/IndexSolicitudRequest.php` |
+| Archivo                                                                                     |
+| ------------------------------------------------------------------------------------------- |
+| `app/Http/Controllers/Api/ResponsableController.php`                                        |
+| `app/Http/Requests/StoreResponsableRequest.php`                                             |
+| `app/Http/Requests/IndexResponsableRequest.php`                                             |
+| `app/Http/Requests/ResponsableFormRequest.php` (si se factoriza)                            |
+| `app/Http/Requests/UpdateResponsableEstadoRequest.php`                                      |
+| `app/Http/Requests/UpdateSolicitudResponsableRequest.php`                                   |
+| `app/Http/Resources/ResponsableResource.php`                                                |
+| Cambios en `app/Http/Controllers/Api/SolicitudController.php`                               |
+| Cambios en `app/Http/Requests/IndexSolicitudRequest.php`                                    |
 | Cambios en `app/Http/Requests/StoreSolicitudRequest.php` (ignorar `responsable_id` en alta) |
-| Cambios en `app/Http/Resources/SolicitudResource.php` |
+| Cambios en `app/Http/Resources/SolicitudResource.php`                                       |
 
 ### A4 — exclusivo
 
-| Archivo |
-|---------|
-| `resources/js/pages/Responsables.vue` |
-| `src/responsables.js` |
-| `src/services/responsablesApi.js` |
-| `src/components/ResponsablesPanel.vue` |
-| `src/components/ResponsablesTable.vue` |
-| `src/components/ResponsableForm.vue` |
-| `src/components/SelectorResponsables.vue` |
-| Cambios en `resources/js/pages/Solicitudes.vue` |
-| Cambios en `src/components/SolicitudesPanel.vue` |
-| Cambios en `src/components/SolicitudesTable.vue` |
-| Cambios en `src/components/SolicitudDetalle.vue` |
-| Cambios en `src/services/solicitudesApi.js` |
+| Archivo                                                                                |
+| -------------------------------------------------------------------------------------- |
+| `resources/js/pages/Responsables.vue`                                                  |
+| `src/responsables.js`                                                                  |
+| `src/services/responsablesApi.js`                                                      |
+| `src/components/ResponsablesPanel.vue`                                                 |
+| `src/components/ResponsablesTable.vue`                                                 |
+| `src/components/ResponsableForm.vue`                                                   |
+| `src/components/SelectorResponsables.vue`                                              |
+| Cambios en `resources/js/pages/Solicitudes.vue`                                        |
+| Cambios en `src/components/SolicitudesPanel.vue`                                       |
+| Cambios en `src/components/SolicitudesTable.vue`                                       |
+| Cambios en `src/components/SolicitudDetalle.vue`                                       |
+| Cambios en `src/services/solicitudesApi.js`                                            |
 | Cambios en `src/solicitudes.js` (`consultaListado` / `queryListado` con `responsable`) |
 
 **No tocar:** `AppMenu.vue`, `confirmacion.js` (A1).
 
 ### A5 — exclusivo
 
-| Archivo |
-|---------|
-| `tests/Feature/test-ResponsableApiTest.php` (promovido o reescrito desde evaluación) |
-| `tests/Feature/test-SolicitudApiTest.php` (solo casos SA*/SI* de responsables) |
-| `tests/Unit/test-responsablesApi.test.mjs` |
+| Archivo                                                                                                                                         |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tests/Feature/test-ResponsableApiTest.php` (promovido o reescrito desde evaluación)                                                            |
+| `tests/Feature/test-SolicitudApiTest.php` (solo casos SA*/SI* de responsables)                                                                  |
+| `tests/Unit/test-responsablesApi.test.mjs`                                                                                                      |
 | Ampliaciones en `tests/Unit/test-solicitudesApi.test.mjs`, `test-inicio.test.mjs`, `test-SolicitudNormalizationTest.php`, `test-InicioTest.php` |
-| `docs/pruebas/test-responsables.md` |
-| Actualización de tablas en `docs/pruebas/test-solicitudes.md` |
-| `tests/evaluacion-responsables/README.md` (estado “promovido” o vaciado de duplicados) |
+| `docs/pruebas/test-responsables.md`                                                                                                             |
+| Actualización de tablas en `docs/pruebas/test-solicitudes.md`                                                                                   |
+| `tests/evaluacion-responsables/README.md` (estado “promovido” o vaciado de duplicados)                                                          |
 
 **Lectura:** `tests/evaluacion-responsables/**` como referencia; no borrar hasta promover.
 
@@ -170,13 +170,13 @@ flowchart TD
   A4 --> A5
 ```
 
-| Agente | Depende de | Puede empezar en paralelo |
-|--------|------------|---------------------------|
-| A1 | Specs, rutas objetivo | Sí (stubs de ruta hacia clases A3) |
-| A2 | — | Sí |
-| A3 | A2, registro de rutas A1 | Tras A2 |
-| A4 | Contrato A3, menú A1 | Tras A3 (o mocks acordados) |
-| A5 | A3, A4, A1 | Tras integración E2E local |
+| Agente | Depende de               | Puede empezar en paralelo          |
+| ------ | ------------------------ | ---------------------------------- |
+| A1     | Specs, rutas objetivo    | Sí (stubs de ruta hacia clases A3) |
+| A2     | —                        | Sí                                 |
+| A3     | A2, registro de rutas A1 | Tras A2                            |
+| A4     | Contrato A3, menú A1     | Tras A3 (o mocks acordados)        |
+| A5     | A3, A4, A1               | Tras integración E2E local         |
 
 ---
 

@@ -14,6 +14,7 @@ El proyecto escala como **monolito modular Laravel**: conservar **Inertia + Vue*
 - **Persistencia**: SQLite en laboratorio; valorar motor cliente-servidor antes de producción multiusuario intensa.
 
 ## Reglas
+
 - Laboratorio local con datos ficticios
 - Conservar Laravel 13, Vue e Inertia.
 - La base de datos es SQLite.
@@ -24,4 +25,4 @@ El proyecto escala como **monolito modular Laravel**: conservar **Inertia + Vue*
 - Pruebas de API en SQLite aislado.
 - No utilizar window.alert, window.confirm ni windows.prompt. Usar confirmación propia cuando sea necesario.
 - Cancelar conserva datos y vuelve a control del cual surgió.
-- Impedir doble envío cuando corresponda. 
+- Impedir doble envío cuando corresponda.
