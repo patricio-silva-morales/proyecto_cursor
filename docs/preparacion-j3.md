@@ -55,4 +55,4 @@ Todas las correspondencias coinciden con el mapa acordado (`j3-*` → `j3/…`).
 
 **Pruebas:** Pest 89/89 en cada worktree tras sincronizar (SQLite en memoria en `phpunit.xml`). Node: ejecutar `node --test tests/Unit/*.test.mjs` si hace falta validar cliente.
 
-**Pendiente:** commit en `main` y propagación vía git (hoy los seis worktrees tienen el mismo diff local que `proyecto1`). Sin servidores ni seeders automáticos.
+**Git:** commit `f6972e0` en `main`; las ramas `j3/*` avanzaron por fast-forward al mismo commit. Sin `git push` a remoto. Sin servidores ni seeders automáticos.
