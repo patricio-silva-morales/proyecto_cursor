@@ -16,7 +16,7 @@ return new class extends Migration
                 ->nullable()
                 ->after('unidad_id')
                 ->constrained('responsables')
-                ->nullOnDelete();
+                ->restrictOnDelete();
         });
     }
 
