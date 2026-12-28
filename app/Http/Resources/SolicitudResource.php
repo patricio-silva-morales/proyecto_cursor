@@ -16,6 +16,8 @@ class SolicitudResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $this->resource->loadMissing(['unidad', 'responsable']);
+
         return [
             'id' => $this->id,
             'unidad_id' => $this->unidad_id,

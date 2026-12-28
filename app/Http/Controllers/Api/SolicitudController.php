@@ -13,7 +13,6 @@ use App\Models\Responsable;
 use App\Models\Solicitud;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 
 class SolicitudController extends Controller
 {
@@ -140,20 +139,21 @@ class SolicitudController extends Controller
         $responsable = Responsable::buscar($request->validated('responsable_id'));
 
         if ($responsable === null) {
-            throw ValidationException::withMessages([
-                'responsable_id' => ['El responsable no existe o no está activo.'],
-            ]);
+            return $this->responsableNoEncontrado();
         }
 
-        try {
-            $actualizada = $asignar($registro, $responsable);
-        } catch (ValidationException $exception) {
-            throw $exception;
-        }
+        $actualizada = $asignar($registro, $responsable);
 
         return response()->json([
-            'data' => (new SolicitudResource($actualizada))->resolve(),
+            'data' => (new SolicitudResource(
+                $actualizada->load(['unidad', 'responsable']),
+            ))->resolve(),
         ]);
+    }
+
+    private function responsableNoEncontrado(): JsonResponse
+    {
+        return response()->json(['message' => 'Responsable no encontrado.'], 404);
     }
 
     private function solicitudNoEncontrada(): JsonResponse
