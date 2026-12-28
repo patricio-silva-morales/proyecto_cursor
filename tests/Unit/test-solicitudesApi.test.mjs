@@ -8,6 +8,7 @@ import {
     queryListado,
 } from '../../src/solicitudes.js';
 import {
+    asignarResponsableSolicitud,
     crearSolicitud,
     listarSolicitudes,
 } from '../../src/services/solicitudesApi.js';
@@ -178,4 +179,47 @@ await test('SU13 SelectorUnidades requests only active units with search and pag
     assert.match(fuente, /listarUnidades/);
     assert.match(fuente, /Paginacion/);
     assert.match(fuente, /terminoBusqueda/);
+});
+
+await test('SU17 asignarResponsableSolicitud patches the assignment endpoint', async () => {
+    const llamadas = [];
+
+    globalThis.fetch = async (url, options) => {
+        llamadas.push({
+            url: url instanceof Request ? url.url : `${url}`,
+            options,
+        });
+
+        return {
+            ok: true,
+            status: 200,
+            json: async () => ({ data: { id: 8 } }),
+        };
+    };
+
+    await asignarResponsableSolicitud(8, 4);
+
+    assert.equal(llamadas[0].url, '/api/solicitudes/8/responsable');
+    assert.equal(llamadas[0].options.method, 'PATCH');
+    assert.deepEqual(JSON.parse(llamadas[0].options.body), {
+        responsable_id: 4,
+    });
+});
+
+await test('SU18 consultaListado restores responsable default when the value is invalid', () => {
+    assert.deepEqual(consultaListado('responsable=otro&page=2'), {
+        estado: 'todas',
+        responsable: 'todos',
+        page: 2,
+        perPage: 10,
+    });
+    assert.equal(
+        queryListado({
+            estado: 'todas',
+            responsable: 'todos',
+            page: 1,
+            perPage: 10,
+        }),
+        'estado=todas&responsable=todos&page=1&per_page=10',
+    );
 });

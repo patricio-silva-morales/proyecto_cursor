@@ -43,13 +43,13 @@ Comprueban una pieza aislada, sin levantar la pantalla completa ni la base local
 | SU2  | Límites de datos                   | `titulo` máximo 50 y `descripcion` máximo 255 después del trim                    | Solicitudes, datos    | Cubierto         |
 | SU3  | `Solicitud::folioPara`             | `1` produce `SOL-000001`; un id de más de seis dígitos no se recorta              | Solicitudes, datos    | Cubierto         |
 | SU4  | `puedeTransicionarA`               | Solo `pendiente→en_proceso` y `en_proceso→cerrada`                                | Solicitudes, reglas   | Cubierto         |
-| SU5  | `SolicitudResource`                | Expone datos, `folio` y `unidad` con `id`, `codigo` y `nombre`                    | Solicitudes, API      | Cubierto         |
-| SU6  | `listarSolicitudes`                | Envía `estado`, `page` y `per_page`; usa valores por defecto                      | Solicitudes, API      | Cubierto         |
+| SU5  | `SolicitudResource`                | Expone datos, `folio`, `unidad` (`id`, `codigo`, `nombre`) y `responsable` (`null` o `{ id, nombre, activo }`) | Solicitudes, API      | Cubierto         |
+| SU6  | `listarSolicitudes`                | Envía `estado`, `responsable`, `page` y `per_page`; usa valores por defecto                      | Solicitudes, API      | Cubierto         |
 | SU7  | `crearSolicitud`                   | POST JSON; en mantenimiento no envía `cantidad`                                   | Solicitudes, interfaz | Cubierto         |
-| SU8  | `consultaListado` / `queryListado` | Lee y escribe `estado`, `page` y `per_page`; valores inválidos vuelven al defecto | Solicitudes, interfaz | Cubierto         |
+| SU8  | `consultaListado` / `queryListado` | Lee y escribe `estado`, `responsable`, `page` y `per_page`; valores inválidos vuelven al defecto | Solicitudes, interfaz | Cubierto         |
 | SU9  | `etiquetaTipo` / `etiquetaEstado`  | Muestra Mantenimiento, Insumos, Pendiente, En proceso y Cerrada                   | Solicitudes, interfaz | Cubierto         |
 | SU10 | `SolicitudForm`                    | Cantidad solo si el tipo es insumos; `tieneCambios` detecta diferencias           | Solicitudes, interfaz | Cubierto         |
-| SU11 | `SolicitudesTable`                 | Muestra folio, título, tipo, estado, unidad y Ver detalle con la query            | Solicitudes, interfaz | Cubierto         |
+| SU11 | `SolicitudesTable`                 | Muestra folio, título, tipo, estado, responsable, unidad y Ver detalle con la query | Solicitudes, interfaz | Cubierto         |
 | SU12 | Mensaje vacío                      | Sin filtro: “No hay solicitudes.”; con filtro: “No hay coincidencias.”            | UI, estados           | Cubierto         |
 | SU13 | `SelectorUnidades`                 | Pide solo unidades activas, con búsqueda y paginación                             | Solicitudes, interfaz | Cubierto         |
 
@@ -66,29 +66,30 @@ Comprueban el recorrido entre Vue, la API y SQLite.
 | SI5  | `GET /api/solicitudes/{id}`   | 200 con la solicitud y la unidad asociada                                | S5                    | Cubierto         |
 | SI6  | `PATCH .../estado`            | Solo transiciones permitidas; 422 en saltos, retrocesos y mismo estado   | S6                    | Cubierto         |
 | SI7  | Id inexistente                | 404 con `{"message":"Solicitud no encontrada."}`                         | Solicitudes, API      | Cubierto         |
-| SI8  | Listado inválido              | 404 con `{"message":"Listado no válido."}`                               | Solicitudes, API      | Cubierto         |
-| SI9  | Filtro y paginación           | `estado`, `page` y `per_page` se aplican antes de paginar                | Solicitudes, API      | Cubierto         |
+| SI8  | Listado inválido              | 422 con `message` y `errors` (`estado`, `responsable`, `page`, `per_page`) | Solicitudes, API      | Cubierto         |
+| SI9  | Filtro y paginación           | `estado`, `responsable`, `page` y `per_page` se aplican antes de paginar | Solicitudes, API      | Cubierto         |
 | SI10 | Pantalla y API                | Crear, filtrar, paginar, ver detalle y transicionar desde `/solicitudes` | Solicitudes, interfaz | Cubierto         |
 | SI11 | 422 en pantalla               | Cada mensaje aparece junto a su campo y se conservan los valores         | Solicitudes, interfaz | Cubierto         |
 | SI12 | Persistencia                  | Tras reiniciar Laravel, los datos siguen en `database/database.sqlite`   | S1                    | Cubierto         |
 | SI13 | Sin edición ni baja           | `PUT` y `DELETE` no modifican ni borran la fila                          | Solicitudes, reglas   | Cubierto         |
 | SI14 | Unidad desactivada            | La solicitud sigue visible y puede continuar                             | S7                    | Cubierto         |
 | SI15 | Unidades intactas             | Crear, editar, buscar, paginar, activar y desactivar siguen funcionando  | S9                    | Cubierto         |
+| SI16 | Alta sin asignación           | POST ignora `responsable_id`; listado y detalle exponen `responsable: null` | Responsables, API     | Cubierto         |
 
 ### Casos Feature de la API
 
 | Caso | Escenario                                     | Resultado esperado                                                      | Cobertura actual |
 | ---- | --------------------------------------------- | ----------------------------------------------------------------------- | ---------------- |
 | L1   | Base sin solicitudes                          | 200, `data: []`, `last_page: 1`, `per_page: 10`, `total: 0`             | Cubierto         |
-| L2   | Listado con datos                             | Cada elemento trae datos, `folio` y `unidad` (`id`, `codigo`, `nombre`) | Cubierto         |
+| L2   | Listado con datos                             | Cada elemento trae datos, `folio`, `unidad` y `responsable` (`null` si no hay asignación) | Cubierto         |
 | L3   | Orden                                         | `id` descendente                                                        | Cubierto         |
 | L4   | 11 solicitudes, `per_page=10`                 | Página 1 con 10 filas; `last_page: 2`; página 2 con la restante         | Cubierto         |
 | L5   | `per_page` 25 o 50                            | 200 y `meta.per_page` acorde                                            | Cubierto         |
 | L6   | `estado=todas` o ausente                      | Incluye pendiente, en proceso y cerrada                                 | Cubierto         |
 | L7   | `estado=pendiente`, `en_proceso` o `cerrada`  | Solo ese estado; el filtro va antes de paginar                          | Cubierto         |
 | L8   | Filtro sin coincidencias                      | 200 y `data: []`                                                        | Cubierto         |
-| L9   | `estado` distinto de los permitidos           | 404 `{"message":"Listado no válido."}`                                  | Cubierto         |
-| L10  | `page=0`, `page` no entero o `per_page=15`    | 404 `{"message":"Listado no válido."}`                                  | Cubierto         |
+| L9   | `estado` distinto de los permitidos           | 422 con `message` y `errors.estado`                                     | Cubierto         |
+| L10  | `page=0`, `page` no entero o `per_page=15`    | 422 con `message` y `errors`                                            | Cubierto         |
 | C1   | Alta de mantenimiento válida con espacios     | 201; título y descripción recortados; `cantidad` nula; `pendiente`      | Cubierto         |
 | C2   | Alta de insumos con cantidad 3                | 201 y `cantidad` 3                                                      | Cubierto         |
 | C3   | El cuerpo envía `id`, `estado` y `folio`      | 201; Laravel asigna id, `pendiente` y folio                             | Cubierto         |
@@ -153,14 +154,14 @@ Se ejecutan sobre el laboratorio local, con datos ficticios.
 | S2  | Unidad inexistente o inactiva | El alta responde 422 en `errors.unidad_id` y no crea la fila                                         |
 | S3  | Cantidad según tipo           | Insumos exige entero mayor que 0; mantenimiento la omite o deja `null`                               |
 | S4  | Folio y estado desde Laravel  | El alta queda `pendiente` con folio `SOL-` e id a seis dígitos, aunque el cuerpo envíe otros valores |
-| S5  | Detalle y unidad              | El detalle muestra folio, datos y unidad (`codigo` y `nombre`)                                       |
+| S5  | Detalle y unidad              | El detalle muestra folio, datos, unidad (`codigo` y `nombre`) y responsable (`null` o nombre)         |
 | S6  | Transiciones                  | Solo `pendiente→en_proceso→cerrada`; la cerrada queda en lectura                                     |
 | S7  | Unidad desactivada            | Las solicitudes se conservan y se pueden continuar                                                   |
 | S8  | Menú y URL directa            | Se entra desde el menú, con `/solicitudes` y `/solicitudes/{id}`, también al recargar                |
 | S9  | Unidades                      | El mantenedor conserva listar, crear, editar, buscar, paginar, activar y desactivar                  |
 | SA1 | Persistencia                  | Tras detener y levantar Laravel, las solicitudes siguen en SQLite                                    |
 | SA2 | Confirmación de cierre        | El diálogo propio muestra acción y registro; Cancelar no cierra                                      |
-| SA3 | Query del listado             | Volver del detalle conserva `estado`, `page` y `per_page`                                            |
+| SA3 | Query del listado             | Volver del detalle conserva `estado`, `responsable`, `page` y `per_page`                             |
 
 ## Restricciones
 
@@ -168,3 +169,4 @@ No modificar la API para acomodar una prueba.
 No usar la base local en las pruebas automatizadas de API.
 No agregar paquetes.
 Las pruebas automatizadas de este plan están en `tests/Unit/test-SolicitudNormalizationTest.php`, `tests/Unit/test-solicitudesApi.test.mjs` y `tests/Feature/test-SolicitudApiTest.php`.
+Los casos de responsables (A1–A12) están en `test-responsables.md`. El listado inválido de solicitudes sigue el contrato de incremento: 422, no 404.

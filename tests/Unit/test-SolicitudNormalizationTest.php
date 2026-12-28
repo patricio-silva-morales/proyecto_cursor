@@ -1,7 +1,10 @@
 <?php
 
+use App\Http\Requests\StoreResponsableRequest;
 use App\Http\Requests\StoreSolicitudRequest;
+use App\Http\Resources\ResponsableResource;
 use App\Http\Resources\SolicitudResource;
+use App\Models\Responsable;
 use App\Models\Solicitud;
 use App\Models\Unidad;
 use Illuminate\Http\Request;
@@ -102,6 +105,7 @@ it('SU5 exposes solicitud fields and unidad', function () {
     $solicitud->created_at = Carbon::parse('2026-12-22T13:00:00.000000Z');
     $solicitud->updated_at = Carbon::parse('2026-12-22T13:00:00.000000Z');
     $solicitud->setRelation('unidad', $unidad);
+    $solicitud->setRelation('responsable', null);
 
     $data = (new SolicitudResource($solicitud))->resolve(Request::create('/api/solicitudes/1'));
 
@@ -115,6 +119,7 @@ it('SU5 exposes solicitud fields and unidad', function () {
         'estado',
         'folio',
         'unidad',
+        'responsable',
         'created_at',
         'updated_at',
     ])
@@ -123,5 +128,80 @@ it('SU5 exposes solicitud fields and unidad', function () {
             'id' => 7,
             'codigo' => 'ADM-01',
             'nombre' => 'Mesa de entrada',
+        ])
+        ->and($data['responsable'])->toBeNull();
+});
+
+it('SU14 trims responsable nombre and applies the 100 character limit after trim', function () {
+    $request = StoreResponsableRequest::create('/api/responsables', 'POST', [
+        'nombre' => '  Ana Pérez  ',
+    ]);
+    $request->setContainer(app());
+    $method = new ReflectionMethod($request, 'prepareForValidation');
+    $method->invoke($request);
+
+    $soloEspacios = StoreResponsableRequest::create('/api/responsables', 'POST', [
+        'nombre' => '   ',
+    ]);
+    $soloEspacios->setContainer(app());
+    $method->invoke($soloEspacios);
+
+    $valido = Validator::make(
+        ['nombre' => str_repeat('A', Responsable::LONGITUD_NOMBRE)],
+        ['nombre' => ['required', 'string', 'max:'.Responsable::LONGITUD_NOMBRE]],
+    );
+    $invalido = Validator::make(
+        ['nombre' => str_repeat('A', Responsable::LONGITUD_NOMBRE + 1)],
+        ['nombre' => ['required', 'string', 'max:'.Responsable::LONGITUD_NOMBRE]],
+    );
+
+    expect($request->input('nombre'))->toBe('Ana Pérez')
+        ->and($soloEspacios->input('nombre'))->toBe('')
+        ->and($valido->passes())->toBeTrue()
+        ->and($invalido->fails())->toBeTrue();
+});
+
+it('SU15 exposes responsable id nombre and activo, including nested in a solicitud', function () {
+    $responsable = new Responsable([
+        'nombre' => 'Ana Pérez',
+        'activo' => false,
+    ]);
+    $responsable->id = 4;
+
+    $unidad = new Unidad([
+        'codigo' => 'ADM-01',
+        'nombre' => 'Mesa de entrada',
+        'activa' => true,
+    ]);
+    $unidad->id = 7;
+
+    $solicitud = new Solicitud([
+        'unidad_id' => 7,
+        'responsable_id' => 4,
+        'tipo' => 'mantenimiento',
+        'titulo' => 'Cambio de luminaria',
+        'descripcion' => 'Reemplazar tubo del pasillo',
+        'cantidad' => null,
+        'estado' => 'pendiente',
+        'folio' => 'SOL-000001',
+    ]);
+    $solicitud->id = 1;
+    $solicitud->created_at = Carbon::parse('2026-12-22T13:00:00.000000Z');
+    $solicitud->updated_at = Carbon::parse('2026-12-22T13:00:00.000000Z');
+    $solicitud->setRelation('unidad', $unidad);
+    $solicitud->setRelation('responsable', $responsable);
+
+    $dataResponsable = (new ResponsableResource($responsable))->resolve(Request::create('/api/responsables'));
+    $dataSolicitud = (new SolicitudResource($solicitud))->resolve(Request::create('/api/solicitudes/1'));
+
+    expect($dataResponsable)->toBe([
+        'id' => 4,
+        'nombre' => 'Ana Pérez',
+        'activo' => false,
+    ])
+        ->and($dataSolicitud['responsable'])->toBe([
+            'id' => 4,
+            'nombre' => 'Ana Pérez',
+            'activo' => false,
         ]);
 });

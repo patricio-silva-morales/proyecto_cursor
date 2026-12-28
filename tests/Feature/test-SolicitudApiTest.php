@@ -34,7 +34,8 @@ it('S1 creates a solicitud and recovers it after a new request', function () {
     $this->getJson('/api/solicitudes/'.$creada['id'])
         ->assertOk()
         ->assertJsonPath('data.id', $creada['id'])
-        ->assertJsonPath('data.folio', $creada['folio']);
+        ->assertJsonPath('data.folio', $creada['folio'])
+        ->assertJsonPath('data.responsable', null);
 });
 
 it('S2 rejects a missing or inactive unidad', function () {
@@ -118,7 +119,8 @@ it('S5 shows the solicitud with the associated unidad', function () {
         ->assertOk()
         ->assertJsonPath('data.unidad.id', $unidad->id)
         ->assertJsonPath('data.unidad.codigo', 'ADM-01')
-        ->assertJsonPath('data.unidad.nombre', 'Mesa de entrada');
+        ->assertJsonPath('data.unidad.nombre', 'Mesa de entrada')
+        ->assertJsonPath('data.responsable', null);
 });
 
 it('S6 accepts only the allowed state transitions', function () {
@@ -192,16 +194,19 @@ it('lists solicitudes by id descending with pagination meta and filters by estad
         ->assertJsonPath('meta.total', 1);
 });
 
-it('returns 404 for an invalid list and for a missing solicitud', function () {
+it('returns 422 for an invalid list and 404 for a missing solicitud', function () {
     $this->getJson('/api/solicitudes?estado=otro')
-        ->assertNotFound()
-        ->assertExactJson(['message' => 'Listado no válido.']);
+        ->assertUnprocessable()
+        ->assertJsonPath('message', 'Los datos enviados no son válidos.')
+        ->assertJsonValidationErrors(['estado']);
 
     $this->getJson('/api/solicitudes?page=0')
-        ->assertNotFound();
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['page']);
 
     $this->getJson('/api/solicitudes?per_page=15')
-        ->assertNotFound();
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['per_page']);
 
     $this->getJson('/api/solicitudes/999')
         ->assertNotFound()
@@ -232,6 +237,7 @@ it('L2 lists solicitud fields and the associated unidad', function () {
         ->assertJsonPath('data.0.unidad.id', $unidad->id)
         ->assertJsonPath('data.0.unidad.codigo', 'ADM-01')
         ->assertJsonPath('data.0.unidad.nombre', 'Mesa de entrada')
+        ->assertJsonPath('data.0.responsable', null)
         ->assertJsonStructure([
             'data' => [[
                 'id',
@@ -243,6 +249,7 @@ it('L2 lists solicitud fields and the associated unidad', function () {
                 'estado',
                 'folio',
                 'unidad' => ['id', 'codigo', 'nombre'],
+                'responsable',
                 'created_at',
                 'updated_at',
             ]],
@@ -358,16 +365,19 @@ it('L8 returns an empty page when the estado filter has no matches', function ()
         ->assertJsonPath('meta.last_page', 1);
 });
 
-it('L10 rejects a non integer page with the invalid list message', function () {
+it('L10 rejects a non integer page with 422 and validation errors', function () {
     $this->getJson('/api/solicitudes?page=abc')
-        ->assertNotFound()
-        ->assertExactJson(['message' => 'Listado no válido.']);
+        ->assertUnprocessable()
+        ->assertJsonPath('message', 'Los datos enviados no son válidos.')
+        ->assertJsonValidationErrors(['page']);
 
     $this->getJson('/api/solicitudes?page=0')
-        ->assertExactJson(['message' => 'Listado no válido.']);
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['page']);
 
     $this->getJson('/api/solicitudes?per_page=15')
-        ->assertExactJson(['message' => 'Listado no válido.']);
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['per_page']);
 });
 
 it('C5 builds the folio of a later id with at least six digits', function () {
@@ -556,4 +566,32 @@ it('R1 does not edit or delete a solicitud with PUT or DELETE', function () {
         ->assertJsonPath('data.folio', $creada['folio']);
 
     expect(Solicitud::query()->count())->toBe(1);
+});
+
+it('SA4 keeps previous solicitud transitions after the responsables increment', function () {
+    $unidad = crearUnidadParaSolicitud();
+    $id = $this->postJson('/api/solicitudes', payloadSolicitud($unidad))->json('data.id');
+
+    $this->patchJson('/api/solicitudes/'.$id.'/estado', ['estado' => 'en_proceso'])
+        ->assertOk()
+        ->assertJsonPath('data.estado', 'en_proceso')
+        ->assertJsonPath('data.responsable', null);
+
+    $this->patchJson('/api/solicitudes/'.$id.'/estado', ['estado' => 'cerrada'])
+        ->assertOk()
+        ->assertJsonPath('data.estado', 'cerrada');
+});
+
+it('SI16 ignores responsable_id on create and lists responsable as null until assignment', function () {
+    $unidad = crearUnidadParaSolicitud();
+
+    $this->postJson('/api/solicitudes', payloadSolicitud($unidad, [
+        'responsable_id' => 1,
+    ]))
+        ->assertCreated()
+        ->assertJsonPath('data.responsable', null);
+
+    $this->getJson('/api/solicitudes')
+        ->assertOk()
+        ->assertJsonPath('data.0.responsable', null);
 });

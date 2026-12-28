@@ -29,3 +29,8 @@ it('IR1 renders the Responsables Inertia component', function () {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('Responsables'));
 });
+
+it('IR2 reloads /responsables and /solicitudes/{id} with 200', function () {
+    $this->get('/responsables')->assertOk();
+    $this->get('/solicitudes/1')->assertOk();
+});
