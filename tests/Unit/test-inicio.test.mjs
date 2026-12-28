@@ -45,6 +45,15 @@ await test('IU5 AppMenu lists Responsables between Unidades and Solicitudes', ()
     assert.match(menu, /href: '\/responsables'/);
     assert.match(menu, /etiqueta: 'Responsables'/);
     assert.match(menu, /seccion: 'responsables'/);
+    assert.match(
+        menu,
+        /etiqueta: 'Unidades'[\s\S]*etiqueta: 'Responsables'[\s\S]*etiqueta: 'Solicitudes'/,
+    );
+});
+
+await test('IU6 Welcome keeps Inicio without a responsables shortcut', () => {
+    assert.doesNotMatch(welcome, /href="\/responsables"/);
+    assert.doesNotMatch(welcome, /Responsables/);
 });
 
 await test('IU4 AppLayout shows the app name, menu and content slot', () => {
