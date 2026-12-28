@@ -2,7 +2,6 @@
 
 use App\Http\Requests\StoreSolicitudRequest;
 use App\Http\Resources\SolicitudResource;
-use App\Models\Responsable;
 use App\Models\Solicitud;
 use App\Models\Unidad;
 use Illuminate\Http\Request;

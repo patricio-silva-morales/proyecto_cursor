@@ -2,28 +2,27 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\NormalizaCamposUnidad;
+use App\Models\Unidad;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\Rule;
 
-class UpdateUnidadRequest extends FormRequest
+class UpdateUnidadRequest extends UnidadFormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
+    use NormalizaCamposUnidad;
 
-    protected function prepareForValidation(): void
-    {
-        $codigo = $this->input('codigo');
-        $nombre = $this->input('nombre');
+    private bool $registroConsultado = false;
 
-        $this->merge([
-            'codigo' => is_string($codigo) ? mb_strtoupper(trim($codigo)) : $codigo,
-            'nombre' => is_string($nombre) ? trim($nombre) : $nombre,
-        ]);
+    private ?Unidad $registro = null;
+
+    public function registro(): ?Unidad
+    {
+        if (! $this->registroConsultado) {
+            $this->registro = Unidad::buscar($this->route('unidad'));
+            $this->registroConsultado = true;
+        }
+
+        return $this->registro;
     }
 
     /**
@@ -31,15 +30,17 @@ class UpdateUnidadRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'codigo' => [
-                'required',
-                'string',
-                'max:12',
-                Rule::unique('unidades', 'codigo')->ignore($this->route('unidad')),
-            ],
-            'nombre' => ['required', 'string', 'max:80'],
-        ];
+        $registro = $this->registro();
+
+        $reglas = $this->reglasCamposUnidad();
+
+        if ($registro !== null) {
+            $reglas['codigo'][] = Rule::in([$registro->codigo]);
+        }
+
+        $reglas['codigo'][] = Rule::unique('unidades', 'codigo')->ignore($this->route('unidad'));
+
+        return $reglas;
     }
 
     /**
@@ -48,19 +49,8 @@ class UpdateUnidadRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'codigo.required' => 'El código es obligatorio.',
-            'codigo.max' => 'El código no puede superar 12 caracteres.',
-            'codigo.unique' => 'El código ya está en uso.',
-            'nombre.required' => 'El nombre es obligatorio.',
-            'nombre.max' => 'El nombre no puede superar 80 caracteres.',
+            ...$this->mensajesCamposUnidad(),
+            'codigo.in' => 'El código no puede modificarse.',
         ];
-    }
-
-    protected function failedValidation(Validator $validator): void
-    {
-        throw new HttpResponseException(response()->json([
-            'message' => 'Los datos enviados no son válidos.',
-            'errors' => $validator->errors(),
-        ], 422));
     }
 }

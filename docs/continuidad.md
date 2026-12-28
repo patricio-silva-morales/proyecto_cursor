@@ -1,23 +1,52 @@
 # Continuidad
 
-## Funcionalidades terminadas
+Punto de retoma del **laboratorio jornada 3** (base experimental). Reglas globales en [`AGENTS.md`](../AGENTS.md). Detalle técnico en `arquitectura.md` y `diseno.md`.
 
-Mantenedor de unidades en `/`: listar, crear, editar, buscar, activar y desactivar. No hay baja de registros. La interfaz sigue `docs/especificaciones/mini-spec-ui.md`. Diseño y arquitectura: `docs/diseno.md` y `docs/arquitectura.md`. CORS, límite de peticiones, rechazo de origen ajeno y escape de comodines en la búsqueda están aplicados. No hay login.
+## Worktrees multiagente
 
-## Contrato API
+Seis copias locales preparadas para el incremento Responsables (sin implementarlo aún). Rutas, ramas, dependencias y estado de entorno: [`preparacion-j3.md`](preparacion-j3.md).
 
-El contrato vigente está en `docs/especificaciones/mini-spec-unidades.md`. Rutas: `GET /api/unidades?q=`, `POST /api/unidades`, `PUT /api/unidades/{id}` y `PATCH /api/unidades/{id}/estado`. Listado y cambios: 200 con `data`. Alta: 201. Validación: 422 con `message` y `errors`. Unidad ausente: 404 con `Unidad no encontrada.`
+## Base experimental
 
-## Pruebas
+Esta copia usa **SQLite dedicado** `database/jornada3.sqlite` (no reutiliza el archivo de otra carpeta). El esquema incluye Inicio, Unidades y Solicitudes **sin** tablas ni APIs de Responsables.
 
-Las pruebas de API usan SQLite en memoria. Pest: 44 pruebas y 217 aserciones, todas en Cumple. Node: U5 y U6 en Cumple. PHPStan sin errores. Usabilidad y aceptación en Cumple, salvo US9 y UA3 en Parcial: foco visible y teclado no se confirmaron en la pestaña automatizada.
+- Crear o actualizar esquema: `php artisan migrate` (solo sobre `jornada3.sqlite`; no usar `migrate:fresh` en bases ajenas).
+- Datos ficticios de laboratorio: `php artisan db:seed` (`LaboratorioSeeder`: unidades y solicitudes de ejemplo) — **manual**, no en el arranque automático de worktrees.
 
-## Pendientes
+El módulo **Responsables** está **implementado** en código (catálogo, asignación, filtros y menú). Criterios adicionales archivados en `tests/evaluacion-responsables/` (referencia; la suite activa cubre inicio, unidades, solicitudes y responsables en Feature/Unit).
 
-Confirmar teclado y foco visible con el navegador enfocado. La migración conserva 12 y 80 como literales. La API sigue sin autenticación: la spec pide un laboratorio local sin login.
+## Funcionalidades terminadas (jornada 3)
 
+- **Inicio** (`/`): explicación breve y acceso a unidades y solicitudes (`mini-spec-navegacion.md`).
+- **Unidades** (`/unidades`): listar, crear, editar, buscar, paginar, filtrar por estado en API, activar y desactivar. Sin baja de registros (`mini-spec-unidades.md`, `mini-spec-ui.md`).
+- **Solicitudes** (`/solicitudes`, `/solicitudes/{id}`): alta, listado paginado, detalle, transiciones de estado, selector de unidades activas y cierre con diálogo propio (`mini-spec-solicitudes.md`).
+- **Navegación común**: `AppLayout`, menú escritorio/móvil (Inicio, Unidades, Solicitudes), sección actual, protección ante cambios sin guardar (`mini-spec-navegacion.md`, `mini-spec-confirmaciones.md`).
+- **Seguridad de laboratorio**: CORS local, throttle en unidades y solicitudes, verificación de origen en mutaciones, escape de comodines en `q`. Sin login.
+
+## Contratos API (activos)
+
+- **Unidades:** `docs/especificaciones/mini-spec-unidades.md` — `GET/POST/PUT/PATCH` bajo `/api/unidades` con `q`, `estado`, `page`, `per_page`; respuestas `data` (+ `meta` en listado); 422/404 según spec.
+- **Solicitudes:** `docs/especificaciones/mini-spec-solicitudes.md` — `GET/POST` y `GET/PATCH` de estado bajo `/api/solicitudes`; listado con `meta` y filtros `estado` y `responsable`; folio y estado asignados en Laravel al crear.
+- **Responsables:** `docs/especificaciones/mini-spec-responsables.md` — `GET/POST/PATCH` bajo `/api/responsables`; `PATCH /api/solicitudes/{id}/responsable`. Reglas de asignación: `contexto-j3/reglas-asignacion.md`.
+
+## Pruebas (módulos activos)
+
+- API y Feature en SQLite en memoria (`phpunit.xml` con `force="true"`).
+- **Pest:** 88 pruebas en `tests/Feature` y `tests/Unit` (unidades, paginación, seguridad, solicitudes e inicio). Ejecutar `composer test` o `composer ci:check`.
+- **Node:** 15 casos en `test-unidadesApi.test.mjs`, `test-solicitudesApi.test.mjs` y `test-inicio.test.mjs` (`node --test tests/Unit/*.test.mjs`).
+- **Archivadas:** `tests/evaluacion-responsables/` para el futuro módulo Responsables.
+- **Planes activos:** `pruebas/test-unidades.md`, `test-solicitudes.md`, `test-inicio.md`. Usabilidad manual pendiente: **IUS6** en `test-inicio.md` (Parcial).
+
+## Pendientes menores
+
+- Confirmar **IUS6** con navegador enfocado (Tab y anillo de foco en menú y accesos de Inicio).
+- Revisión manual opcional de teclado/foco en unidades (US9, UA3) y solicitudes (SUS14).
 ## Arranque
 
 Backend: `php artisan serve --host=127.0.0.1 --port=8000`
 
 Frontend: `npm run dev`
+
+Verificación local: `composer ci:check`
+
+Aplicación: `http://127.0.0.1:8000/` (Inicio), `/unidades`, `/solicitudes`

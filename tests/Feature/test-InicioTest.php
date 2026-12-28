@@ -29,4 +29,3 @@ it('IR1 renders the Responsables Inertia component', function () {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('Responsables'));
 });
-

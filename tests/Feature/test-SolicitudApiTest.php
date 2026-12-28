@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\Responsable;
 use App\Models\Solicitud;
 use App\Models\Unidad;
 
