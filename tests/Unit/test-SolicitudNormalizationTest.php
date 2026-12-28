@@ -115,9 +115,11 @@ it('SU5 exposes solicitud fields and unidad', function () {
         'estado',
         'folio',
         'unidad',
+        'responsable',
         'created_at',
         'updated_at',
     ])
+        ->and($data['responsable'])->toBeNull()
         ->and($data['folio'])->toBe('SOL-000001')
         ->and($data['unidad'])->toBe([
             'id' => 7,

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Responsable;
 use App\Models\Solicitud;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator;
@@ -33,6 +34,10 @@ class IndexSolicitudRequest extends SolicitudFormRequest
                     }
 
                     if (is_string($value) && ctype_digit($value) && (int) $value >= 1) {
+                        if (! Responsable::query()->whereKey((int) $value)->exists()) {
+                            $fail('El responsable no existe.');
+                        }
+
                         return;
                     }
 

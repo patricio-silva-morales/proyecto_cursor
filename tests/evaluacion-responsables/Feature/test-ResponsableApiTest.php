@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * Copia de referencia. Suite activa: tests/Feature/test-ResponsableApiTest.php
+ */
+
 use App\Models\Responsable;
 use App\Models\Solicitud;
 use App\Models\Unidad;
@@ -62,14 +66,15 @@ it('A3 deactivates and reactivates without deleting the record', function () {
     expect(Responsable::query()->count())->toBe(1);
 });
 
-it('RL1 returns 404 for invalid responsables list parameters', function () {
+it('RL1 rejects invalid responsables list parameters with 422', function () {
     $this->getJson('/api/responsables?activo=otro')
-        ->assertNotFound()
-        ->assertJsonPath('message', 'Listado no válido.');
+        ->assertUnprocessable()
+        ->assertJsonPath('message', 'Los datos enviados no son válidos.')
+        ->assertJsonValidationErrors(['activo']);
 
     $this->getJson('/api/responsables?per_page=15')
-        ->assertNotFound()
-        ->assertJsonPath('message', 'Listado no válido.');
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['per_page']);
 });
 
 it('RL2 searches responsables by nombre case insensitively', function () {
