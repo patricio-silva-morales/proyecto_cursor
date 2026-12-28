@@ -1,8 +1,9 @@
+import { terminoBusqueda } from '../unidades.js';
 import { requestUnidades } from './unidadesApi.js';
 
 export function listarResponsables(termino = '', opciones = {}) {
     const params = new URLSearchParams();
-    const consulta = typeof termino === 'string' ? termino.trim() : '';
+    const consulta = terminoBusqueda(termino);
 
     if (consulta !== '') {
         params.set('q', consulta);

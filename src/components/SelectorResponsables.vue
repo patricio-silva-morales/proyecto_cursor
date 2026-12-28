@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import Paginacion from './Paginacion.vue';
 import { listarResponsables } from '../services/responsablesApi.js';
 import { terminoBusqueda } from '../unidades.js';
@@ -30,6 +30,14 @@ const meta = ref({
 });
 const cargando = ref(false);
 const errorListado = ref('');
+
+const mensajeVacio = computed(() => {
+    if (consultaAplicada.value === '') {
+        return 'No hay responsables activos.';
+    }
+
+    return 'No hay coincidencias.';
+});
 
 async function cargar() {
     cargando.value = true;
@@ -102,11 +110,14 @@ onMounted(() => {
         <p v-if="cargando" class="unidades-aviso" role="status">
             Cargando responsables…
         </p>
-        <p v-else-if="errorListado" class="unidades-error" role="alert">
-            {{ errorListado }}
-        </p>
+        <div v-else-if="errorListado" class="unidades-estado" role="alert">
+            <p class="unidades-error">{{ errorListado }}</p>
+            <button type="button" :disabled="deshabilitado" @click="cargar">
+                Reintentar
+            </button>
+        </div>
         <p v-else-if="responsables.length === 0" class="unidades-aviso">
-            No hay responsables activos.
+            {{ mensajeVacio }}
         </p>
         <div v-else class="unidades-lista">
             <button
@@ -118,6 +129,11 @@ onMounted(() => {
                     'selector-unidad-activa':
                         Number(props.responsableId) === responsable.id,
                 }"
+                :aria-pressed="
+                    Number(props.responsableId) === responsable.id
+                        ? 'true'
+                        : 'false'
+                "
                 :disabled="deshabilitado"
                 @click="emit('seleccionar', responsable)"
             >

@@ -46,6 +46,7 @@ const meta = ref({
 const cargando = ref(false);
 const guardando = ref(false);
 const errorListado = ref('');
+const errorCatalogo = ref('');
 const errorOperacion = ref('');
 const mensajeExito = ref('');
 const erroresCampo = ref({});
@@ -206,6 +207,7 @@ async function guardar(valores) {
     marcarCambiosPendientes(false);
     pagina.value = 1;
     filtroEstado.value = 'todas';
+    filtroResponsable.value = 'todos';
     sincronizarUrl();
     await cargarListado();
     guardando.value = false;
@@ -224,6 +226,7 @@ async function cargarCatalogoResponsables() {
     const acumulado = [];
     let paginaCatalogo = 1;
     let ultimaPagina = 1;
+    errorCatalogo.value = '';
 
     do {
         const resultado = await listarResponsables('', {
@@ -233,6 +236,8 @@ async function cargarCatalogoResponsables() {
         });
 
         if (!resultado.ok) {
+            catalogoResponsables.value = [];
+            errorCatalogo.value = resultado.message;
             return;
         }
 
@@ -298,6 +303,13 @@ onUnmounted(() => {
                 Reintentar
             </button>
         </p>
+
+        <div v-if="errorCatalogo" class="unidades-estado" role="alert">
+            <p class="unidades-error">{{ errorCatalogo }}</p>
+            <button type="button" @click="cargarCatalogoResponsables">
+                Reintentar
+            </button>
+        </div>
 
         <div class="unidades-herramientas">
             <label for="filtro-estado-solicitud">

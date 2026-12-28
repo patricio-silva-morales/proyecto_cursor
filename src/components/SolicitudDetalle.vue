@@ -28,6 +28,17 @@ const guardando = ref(false);
 const error = ref('');
 const mensajeExito = ref('');
 const selectorResponsableVisible = ref(false);
+const responsableElegido = ref(null);
+
+function mensajeResultado(resultado) {
+    const campo = resultado.errors?.responsable_id;
+
+    if (Array.isArray(campo) && campo[0]) {
+        return campo[0];
+    }
+
+    return resultado.message;
+}
 
 const admiteAsignacion = computed(
     () =>
@@ -85,15 +96,19 @@ async function avanzar(estado) {
 
 function abrirSelectorResponsable() {
     selectorResponsableVisible.value = true;
+    responsableElegido.value = solicitud.value?.responsable ?? null;
     mensajeExito.value = '';
     error.value = '';
 }
 
 function cancelarSelectorResponsable() {
     selectorResponsableVisible.value = false;
+    responsableElegido.value = null;
 }
 
 async function confirmarAsignacion(responsable) {
+    responsableElegido.value = responsable;
+
     const reasignando = Boolean(solicitud.value?.responsable);
     const accion = reasignando ? 'Reasignar' : 'Asignar';
     const titulo = reasignando
@@ -104,12 +119,11 @@ async function confirmarAsignacion(responsable) {
         titulo,
         accion,
         registro: `${solicitud.value.folio} — ${responsable.nombre}`,
-        mensaje: reasignando
-            ? 'La solicitud quedará asignada al responsable seleccionado.'
-            : 'La solicitud quedará asignada al responsable seleccionado.',
+        mensaje: 'La solicitud quedará asignada al responsable seleccionado.',
     });
 
     if (!aceptada) {
+        responsableElegido.value = solicitud.value?.responsable ?? null;
         return;
     }
 
@@ -124,12 +138,13 @@ async function confirmarAsignacion(responsable) {
     guardando.value = false;
 
     if (!resultado.ok) {
-        error.value = resultado.message;
+        error.value = mensajeResultado(resultado);
         return;
     }
 
     solicitud.value = resultado.data;
     selectorResponsableVisible.value = false;
+    responsableElegido.value = null;
     mensajeExito.value = reasignando
         ? 'Responsable reasignado.'
         : 'Responsable asignado.';
@@ -157,7 +172,9 @@ onMounted(cargar);
         </div>
 
         <section v-else-if="solicitud" class="unidades-superficie">
-            <p class="unidades-exito" role="status">{{ mensajeExito }}</p>
+            <p v-if="mensajeExito" class="unidades-exito" role="status">
+                {{ mensajeExito }}
+            </p>
             <p v-if="error" class="unidades-error" role="alert">{{ error }}</p>
             <dl class="solicitud-datos">
                 <div>
@@ -222,10 +239,17 @@ onMounted(cargar);
                     }}
                 </h2>
                 <SelectorResponsables
-                    :responsable-id="solicitud.responsable?.id ?? null"
+                    :responsable-id="
+                        responsableElegido?.id ??
+                        solicitud.responsable?.id ??
+                        null
+                    "
                     :deshabilitado="guardando"
                     @seleccionar="confirmarAsignacion"
                 />
+                <p v-if="responsableElegido" class="unidades-aviso">
+                    Responsable elegido: {{ responsableElegido.nombre }}
+                </p>
                 <div class="unidades-acciones">
                     <button
                         type="button"
