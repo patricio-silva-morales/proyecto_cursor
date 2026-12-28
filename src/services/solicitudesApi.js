@@ -33,7 +33,6 @@ export function cambiarEstadoSolicitud(id, estado) {
         body: JSON.stringify({ estado }),
     });
 }
-
 export function asignarResponsableSolicitud(id, responsableId) {
     return requestUnidades(`/api/solicitudes/${id}/responsable`, {
         method: 'PATCH',
@@ -43,3 +42,4 @@ export function asignarResponsableSolicitud(id, responsableId) {
         body: JSON.stringify({ responsable_id: responsableId }),
     });
 }
+

@@ -179,7 +179,7 @@ await test('RU10 SolicitudDetalle assigns with confirmation and hides action whe
 
 await test('RU12 AppMenu includes Responsables route and section', () => {
     const fuente = readFileSync(
-        new URL('../../src/components/AppMenu.vue', import.meta.url),
+        new URL('../../../src/components/AppMenu.vue', import.meta.url),
         'utf8',
     );
 
@@ -191,7 +191,7 @@ await test('RU12 AppMenu includes Responsables route and section', () => {
 
 await test('RU13 confirmacion.js treats /responsables as internal navigation', () => {
     const fuente = readFileSync(
-        new URL('../../src/confirmacion.js', import.meta.url),
+        new URL('../../../src/confirmacion.js', import.meta.url),
         'utf8',
     );
 

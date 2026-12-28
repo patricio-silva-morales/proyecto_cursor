@@ -25,6 +25,26 @@ Unificar la interfaz del proyecto, facilitando su uso sin modificar el backend n
 - Acciones con texto: Editar, y Activar o Desactivar según el estado actual.
 - Adaptar el listado a móvil sin scroll horizontal de página.
 
+## Organización — Responsables
+
+Mismo sistema visual (`src/styles/unidades.css`, clases `unidades-*`). Detalle de reglas en `mini-spec-responsables.md`.
+
+- Encabezado con título y botón "Nuevo responsable".
+- Formulario de alta visible al crear; sin edición de nombre en este incremento.
+- Búsqueda `q` y filtro de actividad hacia la API: Todos, Activos, Inactivos.
+- Columnas: Nombre, Estado y Acciones (Activar / Desactivar).
+- Paginación reutilizando `Paginacion.vue`.
+- Confirmar antes de desactivar; activar sin confirmación.
+- Mensajes: carga, lista vacía, sin coincidencias y error con reintento.
+
+## Organización — Solicitudes
+
+- Encabezado con "Nueva solicitud"; formulario de alta con selector de unidades activas.
+- Listado paginado; filtro de **estado** y, con responsables implementados, filtro de **responsable** (Todos, Sin asignar, cada persona; etiquetar inactivos).
+- Columnas: Folio, Título, Tipo, Estado, Responsable ("Sin asignar" si aplica), Unidad, Acciones (Ver detalle).
+- Detalle: datos de la solicitud, unidad y responsable asignado; acciones de estado y asignación según `mini-spec-responsables.md`.
+- Al cambiar filtros del listado, volver a página 1; al regresar del detalle, conservar query (`estado`, `responsable`, `page`, `per_page`).
+
 ## Formularios e interacción
 
 - Reutilizar el formulario para crear y editar.
@@ -50,8 +70,9 @@ Unificar la interfaz del proyecto, facilitando su uso sin modificar el backend n
 
 ## Restricciones
 
-Reutilizar los componentes del mantenedor (`UnidadesPanel.vue`, `UnidadForm.vue`, `UnidadesTable.vue`). Aplicar el sistema visual de este documento. No reutilizar los estilos del starter ni su modo oscuro.
-No modificar el contrato API.
+Aplicar el sistema visual de este documento. No reutilizar estilos del starter ni modo oscuro. No modificar el contrato API.
+
+Componentes por módulo: `UnidadesPanel.vue`, `UnidadForm.vue`, `UnidadesTable.vue`; `ResponsablesPanel.vue`, `ResponsableForm.vue`, `ResponsablesTable.vue`, `SelectorResponsables.vue`; `SolicitudesPanel.vue`, `SolicitudForm.vue`, `SolicitudesTable.vue`, `SolicitudDetalle.vue`, `SelectorUnidades.vue`.
 
 ## Aceptación
 
@@ -60,4 +81,5 @@ No modificar el contrato API.
 3. Nueva unidad, Buscar, filtro, Editar, Activar/Desactivar, Guardar y Cancelar se alcanzan y activan con teclado, con foco visible.
 4. Un 422 muestra cada mensaje junto a su campo y conserva los valores.
 5. Durante el guardado no se puede reenviar; tras actualizar se conservan `q` y el filtro de estado.
-6. El frontend compila y se mantienen listar, crear, editar, buscar, activar, desactivar y CA8.
+6. El frontend compila y se mantienen listar, crear, editar, buscar, activar, desactivar y CA8 en unidades.  
+7. Responsables y solicitudes (incluida asignación cuando aplique) siguen el mismo criterio visual: foco, 422 por campo, guardado sin doble envío y éxito tras la API.

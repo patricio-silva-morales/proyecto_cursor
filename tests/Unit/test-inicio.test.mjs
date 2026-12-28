@@ -47,6 +47,12 @@ await test('IU5 AppMenu lists Responsables between Unidades and Solicitudes', ()
     assert.match(menu, /seccion: 'responsables'/);
 });
 
+await test('IU5 AppMenu lists Inicio, Unidades and Solicitudes without Responsables', () => {
+    assert.match(menu, /href: '\/unidades'/);
+    assert.match(menu, /href: '\/solicitudes'/);
+    assert.doesNotMatch(menu, /responsables/i);
+});
+
 await test('IU4 AppLayout shows the app name, menu and content slot', () => {
     assert.match(layout, /Gestión de Solicitudes/);
     assert.match(layout, /<AppMenu/);

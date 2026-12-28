@@ -70,4 +70,4 @@ S9: mantener las funcionalidades de unidades
 
 ## Fuera del alcance
 
-Adjuntos, inventario, compras, reponsables y notificaciones.
+Adjuntos, inventario, compras y notificaciones.

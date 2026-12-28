@@ -24,9 +24,9 @@ it('II5 opens the four module routes', function () {
     $this->get('/responsables')->assertOk();
     $this->get('/solicitudes')->assertOk();
 });
-
 it('IR1 renders the Responsables Inertia component', function () {
     $this->get('/responsables')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('Responsables'));
 });
+
