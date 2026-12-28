@@ -19,6 +19,8 @@ class StoreSolicitudRequest extends SolicitudFormRequest
             'titulo' => is_string($titulo) ? trim($titulo) : $titulo,
             'descripcion' => is_string($descripcion) ? trim($descripcion) : $descripcion,
         ]);
+
+        $this->replace(collect($this->all())->except('responsable_id')->all());
     }
 
     /**
