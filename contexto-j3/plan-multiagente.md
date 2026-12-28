@@ -6,7 +6,7 @@ Incremento sobre la base jornada 3 (`database/jornada3.sqlite`). Contrato normat
 
 - Cada especialista **lee** archivos de dependencias; **solo escribe** en su propiedad (salvo integración explícita en el orden de la sección final, coordinada por A1 en archivos reservados).
 - Sin paquetes nuevos, sin `migrate:fresh`, sin tocar secretos (`AGENTS.md`).
-- Rutas HTTP reales actuales: Inertia `/`, `/unidades`, `/solicitudes`, `/solicitudes/{solicitud}`; API `/api/unidades/*`, `/api/solicitudes/*` (`routes/web.php`, `routes/api.php`).
+- Rutas HTTP reales actuales: Inertia `/`, `/unidades`, `/responsables`, `/solicitudes`, `/solicitudes/{solicitud}`; API `/api/unidades/*`, `/api/responsables/*`, `/api/solicitudes/*` (`routes/web.php`, `routes/api.php`).
 
 ### Herramienta para crear especialistas (A1–A5)
 

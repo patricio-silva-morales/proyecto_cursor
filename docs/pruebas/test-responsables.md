@@ -38,21 +38,21 @@ Las pruebas Feature de API usan SQLite en memoria. No modifican producción.
 
 ## Resultado de esta entrega
 
-Ejecutado el 28 dic 2026 en SQLite en memoria (`phpunit.xml`) y `node --test tests/Unit/*.test.mjs`.
+Ejecutado el 28 dic 2026 en SQLite en memoria (`phpunit.xml`) y `node --test tests/Unit/*.test.mjs`. Revalidado tras cerrar contratos HTTP (misma config).
 
 | Conjunto | Ejecutadas | Aprobadas | Fallidas |
 | --- | --- | --- | --- |
-| Pest (`php artisan test`) | 124 | 118 | 6 |
+| Pest (`php artisan test`) | 124 | 124 | 0 |
 | Node (`tests/Unit/*.test.mjs`) | 33 | 33 | 0 |
 
-Las 6 fallidas no se relajaron. Producción no se modificó.
+Los casos que antes devolvían 404/422/200 fuera de spec quedaron alineados con la mini-spec (validación en Form Requests y 404 solo para recurso inexistente en PATCH). Producción no se modificó.
 
-| Caso | Esperado por mini-spec | Recibido | Estado |
+| Caso | Esperado por mini-spec | Implementación | Estado |
 | --- | --- | --- | --- |
-| RL1 | 422 en listado inválido de responsables | 404 | Ejecutada y fallida |
-| RF2 / L9 / L10 | 422 en `estado`, `page`, `per_page` inválidos de solicitudes | 404 | Ejecutada y fallida |
-| RA2b | 404 si el responsable de asignación no existe | 422 | Ejecutada y fallida |
-| RF1b | 422 si el filtro usa un id de responsable inexistente | 200 | Ejecutada y fallida |
+| RL1 | 422 en listado inválido de responsables | `IndexResponsableRequest` + `failedValidation` 422 | Ejecutada y aprobada |
+| RF2 / L9 / L10 | 422 en `estado`, `page`, `per_page` inválidos de solicitudes | `IndexSolicitudRequest` + `failedValidation` 422 | Ejecutada y aprobada |
+| RA2b | 404 si el responsable de asignación no existe | `Responsable::buscar` → 404 en controlador (sin `exists` en Form Request) | Ejecutada y aprobada |
+| RF1b | 422 si el filtro usa un id de responsable inexistente | Regla custom en `IndexSolicitudRequest` | Ejecutada y aprobada |
 
 Recorrido manual A1–A12: **preparado**, no ejecutado en navegador en esta entrega.
 
@@ -117,7 +117,7 @@ Archivos: `tests/Unit/test-responsablesApi.test.mjs`, `tests/Unit/test-solicitud
 | A7 | Reasignar | Cambia responsable; `estado` y demás campos iguales | A7 | Ejecutada y aprobada |
 | RA1 | Pendiente, en proceso e idempotencia | 200; repetir la misma asignación no cambia estado | HU3 | Ejecutada y aprobada |
 | RA2 | Cuerpo inválido | 422 si falta, no es entero o es `null`; sin persistir | Validaciones | Ejecutada y aprobada |
-| RA2b | Responsable inexistente al asignar | 404; sin persistir | Contratos | Ejecutada y fallida |
+| RA2b | Responsable inexistente al asignar | 404; sin persistir | Contratos | Ejecutada y aprobada |
 | RA3 | Solicitud inexistente | 404 `Solicitud no encontrada.` | Contratos | Ejecutada y aprobada |
 | RA4 | Desasignar con `null` | 422; se conserva `responsable_id` | Reglas | Ejecutada y aprobada |
 | RI16 | Desactivar con asociación | Detalle y listado siguen mostrando el responsable inactivo | A3 | Ejecutada y aprobada |
@@ -129,15 +129,15 @@ Archivos: `tests/Unit/test-responsablesApi.test.mjs`, `tests/Unit/test-solicitud
 | Id | Recorrido | Qué verificar | Origen | Estado |
 | --- | --- | --- | --- | --- |
 | RL0 | Listado vacío | 200, `data` y `meta` | Contratos | Ejecutada y aprobada |
-| RL1 | Listado de responsables inválido | **422** con `message` y `errors` | API responsables | Ejecutada y fallida |
+| RL1 | Listado de responsables inválido | **422** con `message` y `errors` | API responsables | Ejecutada y aprobada |
 | RL2 | `q` | Parcial, sin mayúsculas, trim; vacío de coincidencias | API | Ejecutada y aprobada |
 | RL3 | Orden | `nombre`, luego `id` | API | Ejecutada y aprobada |
 | RL4 | `activo` y paginación | Filtro antes de paginar; `per_page` 25 | Filtros | Ejecutada y aprobada |
 | A9 | `estado` + `responsable` | Combinados antes de paginar; `meta.total` | A9 | Ejecutada y aprobada |
 | A10 | Filtro por responsable inactivo | Incluye solicitudes ya asignadas | A10 | Ejecutada y aprobada |
 | RF1 | `responsable=otro` o `0` | 422 | Filtros | Ejecutada y aprobada |
-| RF1b | Filtro por id de responsable inexistente | 422 | Filtros | Ejecutada y fallida |
-| RF2 | `estado`, `page`, `per_page` inválidos en solicitudes | **422** con `message` y `errors` | Mini-spec incremento | Ejecutada y fallida |
+| RF1b | Filtro por id de responsable inexistente | 422 | Filtros | Ejecutada y aprobada |
+| RF2 | `estado`, `page`, `per_page` inválidos en solicitudes | **422** con `message` y `errors` | Mini-spec incremento | Ejecutada y aprobada |
 | SI16 | Listado sin asignar | `responsable: null` | Contratos | Ejecutada y aprobada |
 | IR1 | `GET /responsables` | Inertia `Responsables` | Navegación | Ejecutada y aprobada |
 
@@ -149,7 +149,7 @@ Las pruebas archivadas en `tests/evaluacion-responsables/` que esperaban **404**
 | --- | --- | --- | --- | --- |
 | A11 / S9 | Unidades | Suite `test-UnidadApiTest` y paginación siguen en verde | A11, S9 | Ejecutada y aprobada |
 | S1–S8 | Solicitudes previas | Alta, validación, folio, detalle, transiciones, unidad inactiva | A11 | Ejecutada y aprobada |
-| L9 / L10 | Listado inválido de solicitudes | 422 según mini-spec de incremento | Contratos | Ejecutada y fallida |
+| L9 / L10 | Listado inválido de solicitudes | 422 según mini-spec de incremento | Contratos | Ejecutada y aprobada |
 | SA4 | Transiciones tras el incremento | Siguen `pendiente→en_proceso→cerrada` | Regresión | Ejecutada y aprobada |
 | II5 | Rutas Inertia | `/`, `/unidades`, `/responsables`, `/solicitudes` | Navegación | Ejecutada y aprobada |
 
@@ -162,7 +162,7 @@ Las pruebas archivadas en `tests/evaluacion-responsables/` que esperaban **404**
 
 ## Recorrido manual de aceptación
 
-Estado de este recorrido: **preparado**. No se ejecutó en navegador en esta entrega (queda para aceptación manual). `composer ci:check` no se declara en verde: Pest terminó con 6 fallas de contrato. Ejecutar en el laboratorio local con datos ficticios. No usar `alert`/`confirm`/`prompt`. Anotar Aprobado / Fallido / Bloqueado.
+Estado de este recorrido: **preparado**. No se ejecutó en navegador en esta entrega (queda para aceptación manual). Pest y Node del plan están en verde; `composer ci:check` puede seguir fallando por formato de markdown (`vp check`) u otros pasos ajenos a estos contratos. Ejecutar en el laboratorio local con datos ficticios. No usar `alert`/`confirm`/`prompt`. Anotar Aprobado / Fallido / Bloqueado.
 
 Casos de interfaz que la suite Node solo cubre por lectura de fuente, y que el recorrido debe confirmar en pantalla: A8 (cancelar confirmación), A12 en dos pestañas, query al volver del detalle, 375 px y teclado. Esos puntos de UI quedan **preparados**; no están bloqueados por falta de API.
 

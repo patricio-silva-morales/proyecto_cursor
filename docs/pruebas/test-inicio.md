@@ -23,7 +23,7 @@ Definir las pruebas unitarias, de integración, de usabilidad y de aceptación d
 - `RefreshDatabase` en las pruebas Feature.
 - No usar `database/database.sqlite` en las pruebas automatizadas.
 - Inicio no lee ni escribe persistencia.
-- Las reglas comunes del laboratorio están en [`AGENTS.md`](../../AGENTS.md).
+- Las reglas comunes del laboratorio están en [`AGENTS.md`](../../contexto-j3/AGENTS.md).
 - Las unitarias de Vue y la usabilidad pueden hacerse de forma manual en el navegador.
 - En `tests/Unit/test-inicio.test.mjs`, cada caso usa `await test(...)` en el nivel del módulo.
 
@@ -55,7 +55,7 @@ Comprueban la ruta, el layout y el paso a los otros módulos.
 | II2 | Recarga de `/`        | Sigue mostrando Inicio                                                       | Navegación N3      | Cubierto         |
 | II3 | Administrar unidades  | Lleva a `/unidades`                                                          | Navegación, Inicio | Cubierto         |
 | II4 | Consultar solicitudes | Lleva a `/solicitudes`                                                       | Navegación, Inicio | Cubierto         |
-| II5 | Menú                  | Inicio, Unidades y Solicitudes abren `/`, `/unidades` y `/solicitudes`       | Navegación         | Cubierto         |
+| II5 | Menú                  | Inicio, Unidades, Responsables y Solicitudes abren `/`, `/unidades`, `/responsables` y `/solicitudes` | Navegación         | Cubierto         |
 | II6 | Atrás / Adelante      | Desde Inicio a otro módulo y volver conserva cada pantalla                   | Navegación         | Cubierto         |
 | II7 | Cambios sin guardar   | Desde un formulario sucio, ir a Inicio pide confirmación; Cancelar permanece | N5, confirmaciones | Cubierto         |
 
@@ -75,7 +75,7 @@ Se observan en `/`, con el sistema visual de la mini-spec de UI. No modifican el
 | ---- | -------------- | ------------------------------------------------------------------- | ----------------------- | ---------------- |
 | IUS1 | Carga inicial  | Título Inicio, explicación breve y los dos accesos                  | Navegación, Inicio      | Cubierto         |
 | IUS2 | Contenido      | No hay indicadores, tablas ni formularios                           | Navegación, Inicio      | Cubierto         |
-| IUS3 | Menú y layout  | Comparte estructura con Unidades y Solicitudes; Inicio queda Actual | N1, N2                  | Cubierto         |
+| IUS3 | Menú y layout  | Comparte estructura con Unidades, Responsables y Solicitudes; Inicio queda Actual | N1, N2                  | Cubierto         |
 | IUS4 | Escritorio     | Menú lateral visible                                                | N4                      | Cubierto         |
 | IUS5 | Móvil          | A 375 px hay menú desplegable; al elegir una opción se cierra       | N4                      | Cubierto         |
 | IUS6 | Teclado y foco | Menú y los dos accesos se usan con teclado y foco visible           | Navegación, interacción | Parcial          |
@@ -93,11 +93,11 @@ Se ejecutan sobre el laboratorio local.
 | N1  | Estructura común          | Inicio usa el mismo layout y estilos                              | Cubierto         |
 | N2  | Sección actual            | El menú marca Inicio con texto y diferenciación visual            | Cubierto         |
 | N3  | URL directa y recarga     | `/` funciona al abrirla y al recargar                             | Cubierto         |
-| N4  | Menú                      | Escritorio y móvil permiten ir a los tres módulos                 | Cubierto         |
+| N4  | Menú                      | Escritorio y móvil permiten ir a los cuatro módulos del menú      | Cubierto         |
 | N5  | Cambios sin guardar       | Navegar a Inicio no descarta el formulario en silencio            | Cubierto         |
 
 ## Restricciones
 
 No agregar indicadores ni funciones que la spec deja fuera de Inicio.
-Las reglas comunes del laboratorio están en [`AGENTS.md`](../../AGENTS.md).
+Las reglas comunes del laboratorio están en [`AGENTS.md`](../../contexto-j3/AGENTS.md).
 Las pruebas automatizadas de este plan están en `tests/Feature/test-InicioTest.php` y `tests/Unit/test-inicio.test.mjs`.

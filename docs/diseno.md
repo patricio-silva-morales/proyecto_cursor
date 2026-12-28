@@ -1,6 +1,6 @@
 # Diseño
 
-La aplicación tiene tres módulos (Inicio, Unidades y Solicitudes) con layout y sistema visual comunes. El criterio está en `especificaciones/mini-spec-ui.md`, `mini-spec-navegacion.md` y `mini-spec-confirmaciones.md`. Las reglas globales del laboratorio están en [`AGENTS.md`](../AGENTS.md). Este documento describe la implementación actual.
+La aplicación tiene cuatro módulos de menú (Inicio, Unidades, Responsables y Solicitudes) con layout y sistema visual comunes. El criterio está en `especificaciones/mini-spec-ui.md`, `mini-spec-navegacion.md` y `mini-spec-confirmaciones.md`. Las reglas globales del laboratorio están en [`AGENTS.md`](../contexto-j3/AGENTS.md). Este documento describe la implementación actual.
 
 ## Superficie
 
@@ -10,13 +10,14 @@ Navegación con Inertia, sin Vue Router. Todas las pantallas usan `AppLayout.vue
 | ------------------- | -------------------------------------------------------------- |
 | `/`                 | Inicio: título, texto breve y accesos a unidades y solicitudes |
 | `/unidades`         | Mantenedor de unidades administrativas                         |
+| `/responsables`   | Catálogo de responsables (alta, filtros, activar/desactivar)   |
 | `/solicitudes`      | Listado y alta de solicitudes                                  |
-| `/solicitudes/{id}` | Detalle y transiciones de estado                               |
+| `/solicitudes/{id}` | Detalle, asignación de responsable y transiciones de estado    |
 
 ```text
 [Gestión de Solicitudes]                    [Menú]   ← móvil
 
-Inicio | Unidades | Solicitudes              ← menú
+Inicio | Unidades | Responsables | Solicitudes   ← menú
 
 Área de contenido del módulo activo
 ```
@@ -49,7 +50,7 @@ Los botones tienen hover. El primario oscurece el azul; el resto aclara fondo y 
 | Componente          | Rol                                                                    |
 | ------------------- | ---------------------------------------------------------------------- |
 | `AppLayout.vue`     | Estructura, menú móvil y montaje de confirmaciones                     |
-| `AppMenu.vue`       | Enlaces a los tres módulos y marca **Actual**                          |
+| `AppMenu.vue`       | Enlaces a los cuatro módulos y marca **Actual**                        |
 | `ConfirmDialog.vue` | Diálogo propio para desactivar, descartar cambios y cerrar solicitudes |
 | `Paginacion.vue`    | Paginación reutilizable en listados                                    |
 
@@ -69,6 +70,17 @@ La búsqueda y el filtro de estado (`Todas`, `Activas`, `Inactivas`) se envían 
 
 En alta el botón principal dice **Guardar unidad**; en edición, **Guardar cambios**. **Cancelar** cierra el formulario; si hay cambios sin guardar, pide confirmación. Desactivar pide confirmación; activar no.
 
+## Módulo responsables
+
+| Componente               | Rol                                                           |
+| ------------------------ | ------------------------------------------------------------- |
+| `ResponsablesPanel.vue`  | Encabezado, alta, búsqueda, filtro de actividad y paginación |
+| `ResponsableForm.vue`    | Alta de responsable (solo nombre)                             |
+| `ResponsablesTable.vue`  | Nombre, estado y Activar/Desactivar                           |
+| `SelectorResponsables.vue` | Solo responsables activos; búsqueda y paginación en asignación |
+
+Desactivar pide confirmación propia; activar no. No hay edición de nombre ni baja de registros.
+
 ## Módulo solicitudes
 
 | Componente             | Rol                                                          |
@@ -76,12 +88,14 @@ En alta el botón principal dice **Guardar unidad**; en edición, **Guardar camb
 | `SolicitudesPanel.vue` | Listado, filtros, paginación y alta                          |
 | `SolicitudesTable.vue` | Columnas de listado y enlace al detalle con query conservada |
 | `SolicitudForm.vue`    | Alta; cantidad solo visible para insumos                     |
-| `SolicitudDetalle.vue` | Detalle, unidad asociada y cambio de estado                  |
+| `SolicitudDetalle.vue` | Detalle, unidad, responsable asignado, selector y cambio de estado |
 | `SelectorUnidades.vue` | Unidades activas con búsqueda y paginación en el formulario  |
 
-Cerrar una solicitud usa el diálogo propio. Al volver del detalle al listado se conservan `estado`, `page` y `per_page` en la URL.
+El listado muestra columna **Responsable** y filtro por responsable. En detalle, asignar o reasignar solo en `pendiente` o `en_proceso` con confirmación; la persona asignada inactiva sigue visible en lectura.
 
-## Estados de pantalla (unidades y solicitudes)
+Cerrar una solicitud usa el diálogo propio. Al volver del detalle al listado se conservan `estado`, `responsable`, `page` y `per_page` en la URL.
+
+## Estados de pantalla (mantenedores)
 
 | Estado             | Qué ve la persona                                     |
 | ------------------ | ----------------------------------------------------- |

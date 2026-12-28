@@ -1,98 +1,100 @@
 # Arquitectura
 
-Laboratorio local para gestionar unidades administrativas ficticias. Vue 3 consume una API Laravel 13; SQLite persiste los datos. No hay login, datos reales ni despliegue. Las reglas de negocio y el contrato HTTP están en `especificaciones/mini-spec-unidades.md`. El aspecto de la pantalla está en `especificaciones/mini-spec-ui.md`.
+Laboratorio local **Gestión de Solicitudes**: unidades administrativas, catálogo de responsables y solicitudes con asignación. **Laravel 13** sirve páginas **Inertia + Vue 3** y una **API JSON** (`/api/*`) consumida con `fetch` en el mismo origen. Persistencia **SQLite** (`database/jornada3.sqlite` en desarrollo). Sin login ni despliegue.
+
+Contratos HTTP: `especificaciones/mini-spec-unidades.md`, `mini-spec-responsables.md`, `mini-spec-solicitudes.md`. Interfaz: `mini-spec-ui.md`, `mini-spec-navegacion.md`, `mini-spec-confirmaciones.md`. Reglas globales en [`AGENTS.md`](../contexto-j3/AGENTS.md). Asignación: [`reglas-asignacion.md`](reglas-asignacion.md).
 
 ## Vista general
 
 ```mermaid
 flowchart LR
-    navegador["Navegador en /"]
-    inertia["Inertia Welcome"]
-    vue["App.vue"]
-    api["API /api/unidades"]
-    sqlite["database/database.sqlite"]
+    navegador["Navegador"]
+    inertia["Inertia páginas"]
+  vue["Paneles Vue"]
+    apiU["/api/unidades"]
+    apiR["/api/responsables"]
+    apiS["/api/solicitudes"]
+    sqlite["jornada3.sqlite"]
 
     navegador --> inertia
     inertia --> vue
-    vue -->|"fetch relativo"| api
-    api --> sqlite
+    vue --> apiU
+    vue --> apiR
+    vue --> apiS
+    apiU --> sqlite
+    apiR --> sqlite
+    apiS --> sqlite
 ```
 
-Laravel sirve `/` y la API en el mismo origen. En desarrollo, Vite entrega los assets; la página sigue en el host de Laravel. El cliente llama a `/api/...` con rutas relativas.
+Rutas web: `/`, `/unidades`, `/responsables`, `/solicitudes`, `/solicitudes/{id}` (`routes/web.php`). Vite entrega assets en desarrollo; el host de la app es el de Laravel.
 
 ## Capas
 
-| Capa         | Responsabilidad                                       | Piezas                                                        |
-| ------------ | ----------------------------------------------------- | ------------------------------------------------------------- |
-| Entrada web  | Entregar la pantalla única                            | `routes/web.php`, `resources/js/pages/Welcome.vue`            |
-| Interfaz     | Estado de la pantalla, formulario, tabla y estilos    | `src/App.vue`, `src/components/`, `src/styles/unidades.css`   |
-| Cliente HTTP | `fetch`, cabeceras JSON y clasificación de respuestas | `src/services/unidadesApi.js`                                 |
-| API          | Rutas, límite de peticiones y origen                  | `routes/api.php`, `bootstrap/app.php`                         |
-| Aplicación   | Validar, normalizar y responder                       | Form requests, `UnidadController`, `UnidadResource`           |
-| Dominio      | Tabla, longitudes y búsqueda por id                   | `app/Models/Unidad.php`                                       |
-| Persistencia | Esquema y archivo SQLite                              | migración `create_unidades_table`, `database/database.sqlite` |
+| Capa | Responsabilidad | Piezas principales |
+| --- | --- | --- |
+| Entrada web | Rutas Inertia | `routes/web.php`, `resources/js/pages/*.vue` |
+| Interfaz | Layout, menú, paneles por módulo | `src/layouts/AppLayout.vue`, `src/components/*Panel.vue`, `AppMenu.vue` |
+| Cliente HTTP | `fetch`, errores JSON | `src/services/unidadesApi.js`, `responsablesApi.js`, `solicitudesApi.js` |
+| API | Throttle, CORS, origen en mutaciones | `routes/api.php`, `VerificarOrigenLaboratorio` |
+| Aplicación | Validación, Resources, orquestación | Form Requests, `*Controller`, `*Resource` |
+| Dominio | Modelos y reglas no triviales | `Unidad`, `Responsable`, `Solicitud`, `AsignarResponsableSolicitud` |
+| Persistencia | Migraciones y SQLite | `database/migrations`, `database/jornada3.sqlite` |
 
-## Recorrido de una petición API
+## APIs y límites
 
-1. El grupo `api` aplica CORS y `VerificarOrigenLaboratorio`.
-2. Las rutas de unidades aplican `throttle:unidades` (120 peticiones por minuto e IP).
-3. Alta, edición y estado pasan por un Form Request. La validación fallida responde 422 con `message` y `errors`.
-4. El controlador lee o escribe `Unidad` y devuelve `data` mediante `UnidadResource`.
-5. Un id inexistente responde 404 con `Unidad no encontrada.`
+| Grupo | Prefijo | Throttle (por IP) | Controlador |
+| --- | --- | --- | --- |
+| Unidades | `/api/unidades` | `unidades` — 120/min | `UnidadController` |
+| Responsables | `/api/responsables` | `responsables` — 120/min | `ResponsableController` |
+| Solicitudes | `/api/solicitudes` | `solicitudes` — 120/min | `SolicitudController` |
 
-No hay ruta de baja. `DELETE` no elimina filas.
+Listados inválidos (`activo`, `estado`, `responsable`, `page`, `per_page`): **422** con `message` y `errors` (incremento responsables). Recursos inexistentes en URL de detalle o PATCH de estado/asignación: **404** donde la mini-spec lo indica.
 
-## Backend
+### Solicitudes y responsables
 
-`Unidad` usa la tabla `unidades`. `LONGITUD_CODIGO` (12) y `LONGITUD_NOMBRE` (80) alimentan las reglas de `ReglasUnidad`. La migración ya creada conserva esos límites como literales del esquema.
+- Alta de solicitud **no** persiste `responsable_id` del cliente; asignación vía `PATCH …/responsable`.
+- Reglas de asignación centralizadas en **`AsignarResponsableSolicitud`** (solo `pendiente`/`en_proceso`, responsable activo, cerrada → 422).
+- `SolicitudResource` incluye `responsable: { id, nombre, activo } | null` en listado y detalle.
 
-Antes de validar, `NormalizaCamposUnidad` recorta `codigo` y `nombre`, y pasa `codigo` a mayúsculas. El alta exige código único. La edición exige que `codigo` coincida con el persistido. El estado solo cambia con PATCH y un booleano `activa`.
+### Responsables
 
-El listado ordena por `codigo`. Si `q` tiene texto, busca en código o nombre sin distinguir mayúsculas. `%`, `_` y `\` se tratan como caracteres literales.
-
-`StoreUnidadRequest`, `UpdateUnidadRequest` y `UpdateUnidadEstadoRequest` heredan el 422 común de `UnidadFormRequest`. El alta ignora `activa` del cuerpo y crea la unidad activa.
+- Tabla `responsables` (`nombre` máx. 100, `activo`). Sin edición de nombre ni baja.
+- Desactivar no borra asociaciones en `solicitudes.responsable_id`.
 
 ## Frontend
 
-`Welcome.vue` monta `App.vue`. `App.vue` concentra el estado: listado, búsqueda aplicada, filtro de estado, formulario, carga, guardado y mensajes. `UnidadForm.vue` sirve para crear y editar. `UnidadesTable.vue` muestra código, nombre, estado y acciones.
+- **Inicio** (`Welcome.vue`): solo enlaces a unidades y solicitudes.
+- **Mantenedores:** `UnidadesPanel`, `ResponsablesPanel`, `SolicitudesPanel` + `SolicitudDetalle`.
+- Confirmaciones propias (`ConfirmDialog.vue`, `confirmacion.js`); sin `alert`/`confirm`/`prompt`.
+- Estilos compartidos (`src/styles/unidades.css` y patrones `unidades-*`).
 
-La búsqueda envía `q` a la API. El filtro Todas / Activas / Inactivas se aplica en el cliente y no agrega parámetros. Tras crear, editar o cambiar estado, se vuelve a pedir el listado con la misma `q`.
+## Datos (resumen)
 
-`unidadesApi.js` envía `Accept: application/json` y, en mutaciones, `Content-Type: application/json`. Distingue éxito, 422, otro error HTTP y fallo de red. No usa `localStorage`.
+| Tabla | Uso |
+| --- | --- |
+| `unidades` | Catálogo con `codigo`, `nombre`, `activa` |
+| `responsables` | Catálogo con `nombre`, `activo` |
+| `solicitudes` | Casos con `unidad_id`, `responsable_id` nullable, tipo, estado, folio |
 
-Los límites 12 y 80 también están en `src/unidades.js` para los atributos `maxlength` del formulario. La validación que decide el alta o la edición sigue en Laravel.
-
-## Datos
-
-| Campo                      | Uso                                                         |
-| -------------------------- | ----------------------------------------------------------- |
-| `id`                       | Identificador; se conserva al editar                        |
-| `codigo`                   | Único, máximo 12 tras normalizar; no se modifica en edición |
-| `nombre`                   | Obligatorio, máximo 80 tras recortar                        |
-| `activa`                   | Verdadero al crear; cambia solo con PATCH                   |
-| `created_at`, `updated_at` | Marcas de Laravel                                           |
-
-El archivo de trabajo es `database/database.sqlite`, fuera de `public/`. Las pruebas automatizadas de API usan SQLite en memoria, según `phpunit.xml`.
+Pruebas automatizadas de API usan SQLite **en memoria** (`phpunit.xml`).
 
 ## Seguridad del laboratorio
 
-La spec pide un laboratorio local sin login. La API no autentica. Encima de ese alcance hay cuatro controles:
-
-| Control  | Comportamiento                                                 |
-| -------- | -------------------------------------------------------------- |
-| CORS     | Orígenes locales de los puertos 8000 y 5173                    |
-| Origen   | POST, PUT y PATCH con `Origin` o `Referer` ajeno responden 403 |
-| Límite   | 120 peticiones por minuto e IP en `/api/unidades`              |
-| Búsqueda | Los comodines de `LIKE` no amplían `q`                         |
-
-Las peticiones sin `Origin` ni `Referer` siguen el contrato documentado, para clientes que no son el navegador. El frontend interpola texto con `{{ }}`.
+| Control | Comportamiento |
+| --- | --- |
+| CORS | Orígenes locales (p. ej. 8000, 5173/5174) |
+| Origen | POST/PUT/PATCH con origen no permitido → 403 |
+| Límite | 120 req/min por grupo API |
+| Búsqueda | Escape de comodines `LIKE` en `q` |
 
 ## Pruebas y análisis
 
-- Pest: `tests/Feature/test-UnidadApiTest.php`, `tests/Feature/test-UnidadSeguridadApiTest.php`, `tests/Unit/test-UnidadNormalizationTest.php`.
-- Node: `tests/Unit/test-unidadesApi.test.mjs`.
-- PHPStan nivel 7 sobre `app/`, rutas y configuración.
-- El plan de casos de unidades está en `pruebas/test-unidades.md`. El de solicitudes está en `pruebas/test-solicitudes.md`. El de inicio está en `pruebas/test-inicio.md`. Esos archivos no son mini-specs.
+- **Pest:** `tests/Feature/test-Unidad*.php`, `test-ResponsableApiTest.php`, `test-SolicitudApiTest.php`, `test-InicioTest.php`, Unit PHP.
+- **Node:** `tests/Unit/*.test.mjs` (cliente e inspección de componentes).
+- **Planes:** `pruebas/test-unidades.md`, `test-solicitudes.md`, `test-inicio.md`, **`test-responsables.md`**, **`pruebas-aceptacion-jornada3.md`**.
+- **PHPStan** nivel 7 sobre `app/`.
+
+Estado de aceptación y contratos: `continuidad.md`.
 
 ## Arranque local
 
@@ -100,4 +102,4 @@ Backend: `php artisan serve --host=127.0.0.1 --port=8000`
 
 Frontend: `npm run dev`
 
-La pantalla queda en `http://127.0.0.1:8000/` o `http://localhost:8000/`.
+Aplicación: `http://127.0.0.1:8000/`

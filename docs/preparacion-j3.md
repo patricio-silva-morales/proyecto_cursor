@@ -42,8 +42,8 @@ Todas las correspondencias coinciden con el mapa acordado (`j3-*` → `j3/…`).
 
 | Worktree | Rama | Dependencias | Base SQLite | Comprobaciones | Estado |
 | --- | --- | --- | --- | --- | --- |
-| j3-individual | j3/individual | vendor + node_modules; locks sin cambios en git | `database/jornada3.sqlite` (local) | Código alineado con `proyecto1`; migrate OK; `npm run build`; Pest 89/89 | **Listo** |
-| j3-integracion | j3/integracion | idem | idem | idem | **Listo** |
+| j3-individual | j3/individual | vendor + node_modules; locks sin cambios en git | `database/jornada3.sqlite` (local) | migrate OK; `npm run build`; Pest **105/105** (28 dic 2026) | **Listo** |
+| j3-integracion | j3/integracion | idem | idem | idem; Pest **124/124**; Node **33/33** | **Listo** |
 | j3-datos | j3/datos | idem | idem | idem | **Listo** |
 | j3-api | j3/api | idem | idem | idem | **Listo** |
 | j3-frontend | j3/frontend | idem | idem | idem | **Listo** |
@@ -53,6 +53,6 @@ Todas las correspondencias coinciden con el mapa acordado (`j3-*` → `j3/…`).
 
 **Git / secretos:** `.env` ignorado; `database/*.sqlite*` ignorado (`database/.gitignore`); `vendor/` y `node_modules/` ignorados. Ningún cambio en `composer.lock` ni `package-lock.json`.
 
-**Pruebas:** Pest 89/89 en cada worktree tras sincronizar (SQLite en memoria en `phpunit.xml`). Node: ejecutar `node --test tests/Unit/*.test.mjs` si hace falta validar cliente.
+**Pruebas:** conteos por rama en [`continuidad.md`](continuidad.md) (28 dic 2026: individual **105**, integración **124** Pest; integración **33** Node). SQLite en memoria en `phpunit.xml`. Node: `node --test tests/Unit/*.test.mjs`.
 
 **Git:** commit `f6972e0` en `main`; las ramas `j3/*` avanzaron por fast-forward al mismo commit. Sin `git push` a remoto. Sin servidores ni seeders automáticos.

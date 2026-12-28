@@ -1,52 +1,56 @@
 # Continuidad
 
-Punto de retoma del **laboratorio jornada 3** (base experimental). Reglas globales en [`AGENTS.md`](../AGENTS.md). Detalle técnico en `arquitectura.md` y `diseno.md`.
+Punto de retoma del **laboratorio jornada 3** con incremento **Responsables**. Reglas globales en [`AGENTS.md`](../contexto-j3/AGENTS.md). Detalle técnico en `arquitectura.md` y `diseno.md`.
 
 ## Worktrees multiagente
 
-Seis copias locales preparadas para el incremento Responsables (sin implementarlo aún). Rutas, ramas, dependencias y estado de entorno: [`preparacion-j3.md`](preparacion-j3.md).
+Varias copias locales (`j3/integracion`, `j3-calidad`, ramas de especialistas). Entorno y ramas: [`preparacion-j3.md`](preparacion-j3.md). Comparación de ramas: [`comparacion-jornada3.md`](comparacion-jornada3.md).
 
 ## Base experimental
 
-Esta copia usa **SQLite dedicado** `database/jornada3.sqlite` (no reutiliza el archivo de otra carpeta). El esquema incluye Inicio, Unidades y Solicitudes **sin** tablas ni APIs de Responsables.
+SQLite dedicado **`database/jornada3.sqlite`**. Esquema: Inicio, Unidades, Solicitudes y **Responsables** (`responsables`, `solicitudes.responsable_id`).
 
-- Crear o actualizar esquema: `php artisan migrate` (solo sobre `jornada3.sqlite`; no usar `migrate:fresh` en bases ajenas).
-- Datos ficticios de laboratorio: `php artisan db:seed` (`LaboratorioSeeder`: unidades y solicitudes de ejemplo) — **manual**, no en el arranque automático de worktrees.
+- Esquema: `php artisan migrate` (sin `migrate:fresh` en bases ajenas).
+- Datos ficticios: `php artisan db:seed` (`LaboratorioSeeder`) — manual.
 
-El módulo **Responsables** está **implementado** en código (catálogo, asignación, filtros y menú). Criterios adicionales archivados en `tests/evaluacion-responsables/` (referencia; la suite activa cubre inicio, unidades, solicitudes y responsables en Feature/Unit).
+## Funcionalidades terminadas
 
-## Funcionalidades terminadas (jornada 3)
-
-- **Inicio** (`/`): explicación breve y acceso a unidades y solicitudes (`mini-spec-navegacion.md`).
-- **Unidades** (`/unidades`): listar, crear, editar, buscar, paginar, filtrar por estado en API, activar y desactivar. Sin baja de registros (`mini-spec-unidades.md`, `mini-spec-ui.md`).
-- **Solicitudes** (`/solicitudes`, `/solicitudes/{id}`): alta, listado paginado, detalle, transiciones de estado, selector de unidades activas y cierre con diálogo propio (`mini-spec-solicitudes.md`).
-- **Navegación común**: `AppLayout`, menú escritorio/móvil (Inicio, Unidades, Solicitudes), sección actual, protección ante cambios sin guardar (`mini-spec-navegacion.md`, `mini-spec-confirmaciones.md`).
-- **Seguridad de laboratorio**: CORS local, throttle en unidades y solicitudes, verificación de origen en mutaciones, escape de comodines en `q`. Sin login.
+- **Inicio** (`/`): acceso a unidades y solicitudes; sin enlace a responsables (`mini-spec-navegacion.md`).
+- **Unidades** (`/unidades`): catálogo según `mini-spec-unidades.md`.
+- **Responsables** (`/responsables`): alta, listado, búsqueda, filtro de actividad, paginación, activar/desactivar (`mini-spec-responsables.md`, `mini-spec-ui.md`).
+- **Solicitudes** (`/solicitudes`, `/solicitudes/{id}`): incremento con columna y filtro **responsable**, asignación en detalle (`mini-spec-solicitudes.md`).
+- **Navegación:** menú Inicio → Unidades → **Responsables** → Solicitudes; `confirmacion.js` incluye `/responsables` (`mini-spec-navegacion.md`, `mini-spec-confirmaciones.md`).
+- **Seguridad de laboratorio:** CORS, throttle en **unidades**, **responsables** y **solicitudes**, origen en mutaciones, escape de `q`. Sin login.
 
 ## Contratos API (activos)
 
-- **Unidades:** `docs/especificaciones/mini-spec-unidades.md` — `GET/POST/PUT/PATCH` bajo `/api/unidades` con `q`, `estado`, `page`, `per_page`; respuestas `data` (+ `meta` en listado); 422/404 según spec.
-- **Solicitudes:** `docs/especificaciones/mini-spec-solicitudes.md` — `GET/POST` y `GET/PATCH` de estado bajo `/api/solicitudes`; listado con `meta` y filtros `estado` y `responsable`; folio y estado asignados en Laravel al crear.
-- **Responsables:** `docs/especificaciones/mini-spec-responsables.md` — `GET/POST/PATCH` bajo `/api/responsables`; `PATCH /api/solicitudes/{id}/responsable`. Reglas de asignación: `contexto-j3/reglas-asignacion.md`.
+Mini-specs operativas en `especificaciones/` (espejo de `contexto-j3/especificaciones/`).
 
-## Pruebas (módulos activos)
+- **Unidades:** `especificaciones/mini-spec-unidades.md` — `/api/unidades`.
+- **Responsables:** `especificaciones/mini-spec-responsables.md` — `/api/responsables`; asignación `PATCH /api/solicitudes/{id}/responsable`. Reglas: [`reglas-asignacion.md`](reglas-asignacion.md).
+- **Solicitudes:** `especificaciones/mini-spec-solicitudes.md` — listado con `estado` y `responsable`; parámetros de listado inválidos → **422**; recurso inexistente en URL → **404**.
 
-- API y Feature en SQLite en memoria (`phpunit.xml` con `force="true"`).
-- **Pest:** 88 pruebas en `tests/Feature` y `tests/Unit` (unidades, paginación, seguridad, solicitudes e inicio). Ejecutar `composer test` o `composer ci:check`.
-- **Node:** 15 casos en `test-unidadesApi.test.mjs`, `test-solicitudesApi.test.mjs` y `test-inicio.test.mjs` (`node --test tests/Unit/*.test.mjs`).
-- **Archivadas:** `tests/evaluacion-responsables/` para el futuro módulo Responsables.
-- **Planes activos:** `pruebas/test-unidades.md`, `test-solicitudes.md`, `test-inicio.md`. Usabilidad manual pendiente: **IUS6** en `test-inicio.md` (Parcial).
+## Pruebas
 
-## Pendientes menores
+- Feature/Unit API: SQLite en memoria (`phpunit.xml`, `force="true"`).
+- **`j3/integracion` (28 dic 2026):** `php artisan test` **124/124**; `node --test tests/Unit/*.test.mjs` **33/33** (responsables, solicitudes, inicio, unidades).
+- **Informe A5 (`j3-calidad`):** histórico de desalineación de contratos antes de cerrar A3 — ver [`pruebas/pruebas-aceptacion-jornada3.md`](pruebas/pruebas-aceptacion-jornada3.md).
+- **Planes:** `pruebas/test-unidades.md`, `test-solicitudes.md`, `test-inicio.md`, **`test-responsables.md`**.
+- **Archivo:** `tests/evaluacion-responsables/` (referencia histórica; no corre en CI).
+- **Aceptación UI A1–A12:** **pendiente** (recorrido manual; Node solo valida fuentes).
+- **`composer ci:check`:** ejecutar tras Pest verde; puede requerir `vp check` en markdown.
 
-- Confirmar **IUS6** con navegador enfocado (Tab y anillo de foco en menú y accesos de Inicio).
-- Revisión manual opcional de teclado/foco en unidades (US9, UA3) y solicitudes (SUS14).
+## Pendientes
+
+- Recorrido manual **A1–A12** (mínimo A8, query al volver, responsive, teclado).
+- Confirmar **IUS6** y foco en menú (inicio / unidades / responsables / solicitudes).
+
 ## Arranque
 
 Backend: `php artisan serve --host=127.0.0.1 --port=8000`
 
 Frontend: `npm run dev`
 
-Verificación local: `composer ci:check`
+Verificación: `composer ci:check` o `composer test` + `node --test tests/Unit/*.test.mjs`
 
-Aplicación: `http://127.0.0.1:8000/` (Inicio), `/unidades`, `/solicitudes`
+Aplicación: `http://127.0.0.1:8000/` — `/unidades`, `/responsables`, `/solicitudes`
