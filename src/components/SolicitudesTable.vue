@@ -50,6 +50,13 @@ defineProps({
             <div class="unidades-celda">
                 <span class="unidades-dato">Responsable</span>
                 {{ etiquetaResponsableSolicitud(solicitud.responsable) }}
+                <span
+                    v-if="
+                        solicitud.responsable && !solicitud.responsable.activo
+                    "
+                >
+                    (inactivo)
+                </span>
             </div>
             <div class="unidades-celda">
                 <span class="unidades-dato">Unidad</span>
