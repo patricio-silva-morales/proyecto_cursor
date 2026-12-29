@@ -1,5 +1,5 @@
 import { terminoBusqueda } from '../unidades.js';
-import { requestUnidades } from './unidadesApi.js';
+import { requestJson } from './httpClient.js';
 
 export function listarResponsables(termino = '', opciones = {}) {
     const params = new URLSearchParams();
@@ -13,11 +13,11 @@ export function listarResponsables(termino = '', opciones = {}) {
     params.set('page', String(opciones.page || 1));
     params.set('per_page', String(opciones.perPage || 10));
 
-    return requestUnidades(`/api/responsables?${params.toString()}`);
+    return requestJson(`/api/responsables?${params.toString()}`);
 }
 
 export function crearResponsable(payload) {
-    return requestUnidades('/api/responsables', {
+    return requestJson('/api/responsables', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -27,7 +27,7 @@ export function crearResponsable(payload) {
 }
 
 export function cambiarEstadoResponsable(id, activo) {
-    return requestUnidades(`/api/responsables/${id}/estado`, {
+    return requestJson(`/api/responsables/${id}/estado`, {
         method: 'PATCH',
         headers: {
             'Content-Type': 'application/json',

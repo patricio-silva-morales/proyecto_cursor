@@ -1,4 +1,4 @@
-import { requestUnidades } from './unidadesApi.js';
+import { requestJson } from './httpClient.js';
 
 export function listarSolicitudes(opciones = {}) {
     const params = new URLSearchParams();
@@ -7,15 +7,15 @@ export function listarSolicitudes(opciones = {}) {
     params.set('page', String(opciones.page || 1));
     params.set('per_page', String(opciones.perPage || 10));
 
-    return requestUnidades(`/api/solicitudes?${params.toString()}`);
+    return requestJson(`/api/solicitudes?${params.toString()}`);
 }
 
 export function obtenerSolicitud(id) {
-    return requestUnidades(`/api/solicitudes/${id}`);
+    return requestJson(`/api/solicitudes/${id}`);
 }
 
 export function crearSolicitud(payload) {
-    return requestUnidades('/api/solicitudes', {
+    return requestJson('/api/solicitudes', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -25,7 +25,7 @@ export function crearSolicitud(payload) {
 }
 
 export function cambiarEstadoSolicitud(id, estado) {
-    return requestUnidades(`/api/solicitudes/${id}/estado`, {
+    return requestJson(`/api/solicitudes/${id}/estado`, {
         method: 'PATCH',
         headers: {
             'Content-Type': 'application/json',
@@ -35,7 +35,7 @@ export function cambiarEstadoSolicitud(id, estado) {
 }
 
 export function asignarResponsableSolicitud(id, responsableId) {
-    return requestUnidades(`/api/solicitudes/${id}/responsable`, {
+    return requestJson(`/api/solicitudes/${id}/responsable`, {
         method: 'PATCH',
         headers: {
             'Content-Type': 'application/json',

@@ -10,7 +10,7 @@ import {
 } from '../services/solicitudesApi.js';
 import { listarResponsables } from '../services/responsablesApi.js';
 import { marcarCambiosPendientes, pedirConfirmacion } from '../confirmacion.js';
-import { queryListado } from '../solicitudes.js';
+import { queryListado, responsableFiltroTrasCatalogo } from '../solicitudes.js';
 
 const props = defineProps({
     estadoInicial: {
@@ -249,14 +249,35 @@ async function cargarCatalogoResponsables() {
     catalogoResponsables.value = acumulado;
 }
 
+function alinearFiltroResponsableConCatalogo() {
+    if (errorCatalogo.value) {
+        return;
+    }
+
+    const ids = catalogoResponsables.value.map((responsable) => responsable.id);
+    const corregido = responsableFiltroTrasCatalogo(
+        filtroResponsable.value,
+        ids,
+    );
+
+    if (corregido === filtroResponsable.value) {
+        return;
+    }
+
+    filtroResponsable.value = corregido;
+    pagina.value = 1;
+    sincronizarUrl();
+}
+
 watch(hayCambiosSinGuardar, (hayCambios) => {
     marcarCambiosPendientes(hayCambios);
 });
 
-onMounted(() => {
+onMounted(async () => {
     marcarCambiosPendientes(hayCambiosSinGuardar());
-    cargarCatalogoResponsables();
-    cargarListado();
+    await cargarCatalogoResponsables();
+    alinearFiltroResponsableConCatalogo();
+    await cargarListado();
 });
 
 onUnmounted(() => {

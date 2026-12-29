@@ -37,18 +37,18 @@ Definir las pruebas unitarias, de integración, de usabilidad y de aceptación d
 
 Comprueban una pieza aislada, sin levantar la pantalla completa ni la base local.
 
-| Id  | Pieza                     | Qué verificar                                                                                       | Origen              |
-| --- | ------------------------- | --------------------------------------------------------------------------------------------------- | ------------------- |
-| U1  | Normalización de `codigo` | Trim y mayúsculas antes de validar                                                                  | Unidades, reglas    |
-| U2  | Normalización de `nombre` | Quita espacios exteriores; un texto solo de espacios queda vacío                                    | Unidades, reglas    |
-| U3  | Límites de datos          | `codigo` máximo 12 y `nombre` máximo 80 después de normalizar                                       | Unidades, datos     |
-| U4  | `UnidadResource`          | Expone `id`, `codigo`, `nombre`, `activa`, `created_at`, `updated_at`                               | Unidades, respuesta |
-| U5  | `listarUnidades`          | Recorta `q` y solo agrega el parámetro si queda texto                                               | UI, búsqueda        |
-| U6  | `requestUnidades`         | 2xx devuelve `data`; 422 devuelve `errors`; otro error HTTP y fallo de red se distinguen            | Unidades, interfaz  |
-| U7  | `UnidadForm`              | En alta muestra “Guardar unidad”; en edición, “Guardar cambios”; `tieneCambios` detecta diferencias | UI, formularios     |
-| U8  | `UnidadesTable`           | Muestra Activa/Inactiva y el botón Activar o Desactivar según el estado                             | UI, organización    |
-| U9  | Filtro de estado          | Todas, Activas e Inactivas filtran en cliente y no cambian `q`                                      | UI, organización    |
-| U10 | Mensaje vacío             | Sin búsqueda: “No hay unidades.”; con búsqueda: “No hay coincidencias.”                             | UI, estados         |
+| Id  | Pieza                     | Qué verificar                                                                                                                                                             | Origen              |
+| --- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| U1  | Normalización de `codigo` | Trim y mayúsculas antes de validar                                                                                                                                        | Unidades, reglas    |
+| U2  | Normalización de `nombre` | Quita espacios exteriores; un texto solo de espacios queda vacío                                                                                                          | Unidades, reglas    |
+| U3  | Límites de datos          | `codigo` máximo 12 y `nombre` máximo 80 después de normalizar                                                                                                             | Unidades, datos     |
+| U4  | `UnidadResource`          | Expone `id`, `codigo`, `nombre`, `activa`, `created_at`, `updated_at`                                                                                                     | Unidades, respuesta |
+| U5  | `listarUnidades`          | Recorta `q` y solo agrega el parámetro si queda texto                                                                                                                     | UI, búsqueda        |
+| U6  | `requestUnidades`         | 2xx con `data` es éxito; 2xx con JSON inválido o sin `data` → `kind: 'protocol'`; 422 → `errors`; otro HTTP y red se distinguen (U6 + U6b en `test-unidadesApi.test.mjs`) | Unidades, interfaz  |
+| U7  | `UnidadForm`              | En alta muestra “Guardar unidad”; en edición, “Guardar cambios”; `tieneCambios` detecta diferencias                                                                       | UI, formularios     |
+| U8  | `UnidadesTable`           | Muestra Activa/Inactiva y el botón Activar o Desactivar según el estado                                                                                                   | UI, organización    |
+| U9  | Filtro de estado          | Todas, Activas e Inactivas filtran en cliente y no cambian `q`                                                                                                            | UI, organización    |
+| U10 | Mensaje vacío             | Sin búsqueda: “No hay unidades.”; con búsqueda: “No hay coincidencias.”                                                                                                   | UI, estados         |
 
 ## Integración
 

@@ -1,7 +1,9 @@
 <?php
 
+use App\Actions\TransicionarEstadoSolicitud;
 use App\Models\Solicitud;
 use App\Models\Unidad;
+use Illuminate\Validation\ValidationException;
 
 function crearUnidadParaSolicitud(string $codigo = 'ADM-01', bool $activa = true): Unidad
 {
@@ -149,6 +151,24 @@ it('S6 accepts only the allowed state transitions', function () {
     $this->patchJson('/api/solicitudes/'.$id.'/estado', ['estado' => 'en_proceso'])
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['estado']);
+});
+
+it('ST1 TransicionarEstadoSolicitud persists allowed transitions and throws on invalid', function () {
+    $transicionar = app(TransicionarEstadoSolicitud::class);
+    $unidad = crearUnidadParaSolicitud();
+    $id = $this->postJson('/api/solicitudes', payloadSolicitud($unidad))->json('data.id');
+    $solicitud = Solicitud::query()->findOrFail($id);
+
+    $enProceso = $transicionar($solicitud, Solicitud::ESTADO_EN_PROCESO);
+
+    expect($enProceso->estado)->toBe(Solicitud::ESTADO_EN_PROCESO);
+
+    $cerrada = $transicionar($enProceso->fresh(), Solicitud::ESTADO_CERRADA);
+
+    expect($cerrada->estado)->toBe(Solicitud::ESTADO_CERRADA);
+
+    expect(fn () => $transicionar($cerrada->fresh(), Solicitud::ESTADO_EN_PROCESO))
+        ->toThrow(ValidationException::class);
 });
 
 it('S7 keeps solicitudes after deactivating the unidad and allows continuing them', function () {
