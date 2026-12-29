@@ -30,15 +30,15 @@ Rutas web: `/`, `/unidades`, `/responsables`, `/solicitudes`, `/solicitudes/{id}
 
 ## Capas
 
-| Capa         | Responsabilidad                      | Piezas principales                                                       |
-| ------------ | ------------------------------------ | ------------------------------------------------------------------------ |
-| Entrada web  | Rutas Inertia                        | `routes/web.php`, `resources/js/pages/*.vue`                             |
-| Interfaz     | Layout, menú, paneles por módulo     | `src/layouts/AppLayout.vue`, `src/components/*Panel.vue`, `AppMenu.vue`  |
-| Cliente HTTP | `fetch`, errores JSON                | `src/services/unidadesApi.js`, `responsablesApi.js`, `solicitudesApi.js` |
-| API          | Throttle, CORS, origen en mutaciones | `routes/api.php`, `VerificarOrigenLaboratorio`                           |
-| Aplicación   | Validación, Resources, orquestación  | Form Requests, `*Controller`, `*Resource`                                |
-| Dominio      | Modelos y reglas no triviales        | `Unidad`, `Responsable`, `Solicitud`, `AsignarResponsableSolicitud`      |
-| Persistencia | Migraciones y SQLite                 | `database/migrations`, `database/jornada3.sqlite`                        |
+| Capa         | Responsabilidad                       | Piezas principales                                                                                   |
+| ------------ | ------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Entrada web  | Rutas Inertia                         | `routes/web.php`, `resources/js/pages/*.vue`                                                         |
+| Interfaz     | Layout, menú, paneles por módulo      | `src/layouts/AppLayout.vue`, `src/components/*Panel.vue`, `AppMenu.vue`                              |
+| Cliente HTTP | `fetch`, errores JSON (`requestJson`) | `src/services/httpClient.js`; dominio en `unidadesApi.js`, `responsablesApi.js`, `solicitudesApi.js` |
+| API          | Throttle, CORS, origen en mutaciones  | `routes/api.php`, `VerificarOrigenLaboratorio`                                                       |
+| Aplicación   | Validación, Resources, orquestación   | Form Requests, `*Controller`, `*Resource`                                                            |
+| Dominio      | Modelos y reglas no triviales         | `Unidad`, `Responsable`, `Solicitud`, `AsignarResponsableSolicitud`                                  |
+| Persistencia | Migraciones y SQLite                  | `database/migrations`, `database/jornada3.sqlite`                                                    |
 
 ## APIs y límites
 

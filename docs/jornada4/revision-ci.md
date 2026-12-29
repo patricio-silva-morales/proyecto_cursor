@@ -13,24 +13,24 @@
 
 ## 1. Veredicto
 
-| Campo | Valor |
-| ----- | ----- |
-| **Resultado** | **ACEPTADO** |
-| **¿Bloquea commit de los cambios CI?** | **No** — diff conforme a A1–A5 y `composer ci:check` en verde en sesión auditor |
-| **¿Bloquea cierre del Bloque 9 / merge sin evidencia GA?** | **Sí** — falta run remoto (**A6** / mini-spec §Validación local vs remota) |
+| Campo                                                      | Valor                                                                           |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| **Resultado**                                              | **ACEPTADO**                                                                    |
+| **¿Bloquea commit de los cambios CI?**                     | **No** — diff conforme a A1–A5 y `composer ci:check` en verde en sesión auditor |
+| **¿Bloquea cierre del Bloque 9 / merge sin evidencia GA?** | **Sí** — falta run remoto (**A6** / mini-spec §Validación local vs remota)      |
 
 ---
 
 ## 2. Ejecutado vs pendiente
 
-| Verificación | Estado | Evidencia |
-| ------------ | ------ | --------- |
-| Revisión estática `composer.json`, `tests.yml`, `dependabot.yml` | Ejecutado | Diff vs `main`; lectura en workspace |
-| `composer ci:check` (auditor, Windows) | Ejecutado | Exit code **0** (~28 s); ver §5 |
-| `npm run build` (auditor) | Ejecutado | Exit code **0** (~1,2 s) |
-| Regresión **H-01** (fallo temporal en `*.test.mjs`) | Pendiente | Atribuida al implementador en plan; no ejecutada por auditor |
-| GitHub Actions (workflow run) | **Pendiente** | Sin `push`; sin URL ni run id (`resultado-ci.md`) |
-| `composer audit` / `npm audit` (**SEC-07** opcional) | No aplicado | Fuera de alcance acordado |
+| Verificación                                                     | Estado        | Evidencia                                                    |
+| ---------------------------------------------------------------- | ------------- | ------------------------------------------------------------ |
+| Revisión estática `composer.json`, `tests.yml`, `dependabot.yml` | Ejecutado     | Diff vs `main`; lectura en workspace                         |
+| `composer ci:check` (auditor, Windows)                           | Ejecutado     | Exit code **0** (~28 s); ver §5                              |
+| `npm run build` (auditor)                                        | Ejecutado     | Exit code **0** (~1,2 s)                                     |
+| Regresión **H-01** (fallo temporal en `*.test.mjs`)              | Pendiente     | Atribuida al implementador en plan; no ejecutada por auditor |
+| GitHub Actions (workflow run)                                    | **Pendiente** | Sin `push`; sin URL ni run id (`resultado-ci.md`)            |
+| `composer audit` / `npm audit` (**SEC-07** opcional)             | No aplicado   | Fuera de alcance acordado                                    |
 
 **limitaciones_lectura:** SHAs de Actions no contrastados contra la API de GitHub; se verificó **igualdad con `main`** en las tres acciones pinneadas (sin SHAs nuevos en el diff del Bloque 9).
 
@@ -38,14 +38,14 @@
 
 ## 3. Contraste mini-spec (criterios A1–A6)
 
-| Id | Requisito | Severidad si falla | Estado | Evidencia |
-| -- | --------- | ------------------ | ------ | --------- |
-| **A1** | `node --test tests/Unit/*.test.mjs` en `ci:check` | Bloqueante | OK | `composer.json`; salida local: **34** tests pass |
-| **A2** | Una pasada `vue-tsc` y una PHPStan por `ci:check` | Bloqueante | OK | `types:check` → `@types:check` → `@test:ci` sin segundo `@types:check` en `test:ci` |
-| **A3** | Sin `composer setup` en workflow; `composer install` + `npm ci`; **un** `npm run build` al final | Bloqueante | OK | `.github/workflows/tests.yml`; grep sin `composer setup` |
-| **A4** | `permissions: contents: read`; sin `continue-on-error`; checkout `persist-credentials: false` | Bloqueante | OK | `tests.yml`; grep sin `continue-on-error` en `.github` |
-| **A5** | Dependabot: `github-actions`, `composer`, `npm` + cooldown/grupos | Bloqueante | OK | `.github/dependabot.yml` — 3 ecosistemas, `default-days: 5` |
-| **A6** | Distinguir verificación local vs GA remoto | Importante | OK en informes / **gap entrega** | `resultado-ci.md` correcto; **GA no corrido** |
+| Id     | Requisito                                                                                        | Severidad si falla | Estado                           | Evidencia                                                                           |
+| ------ | ------------------------------------------------------------------------------------------------ | ------------------ | -------------------------------- | ----------------------------------------------------------------------------------- |
+| **A1** | `node --test tests/Unit/*.test.mjs` en `ci:check`                                                | Bloqueante         | OK                               | `composer.json`; salida local: **34** tests pass                                    |
+| **A2** | Una pasada `vue-tsc` y una PHPStan por `ci:check`                                                | Bloqueante         | OK                               | `types:check` → `@types:check` → `@test:ci` sin segundo `@types:check` en `test:ci` |
+| **A3** | Sin `composer setup` en workflow; `composer install` + `npm ci`; **un** `npm run build` al final | Bloqueante         | OK                               | `.github/workflows/tests.yml`; grep sin `composer setup`                            |
+| **A4** | `permissions: contents: read`; sin `continue-on-error`; checkout `persist-credentials: false`    | Bloqueante         | OK                               | `tests.yml`; grep sin `continue-on-error` en `.github`                              |
+| **A5** | Dependabot: `github-actions`, `composer`, `npm` + cooldown/grupos                                | Bloqueante         | OK                               | `.github/dependabot.yml` — 3 ecosistemas, `default-days: 5`                         |
+| **A6** | Distinguir verificación local vs GA remoto                                                       | Importante         | OK en informes / **gap entrega** | `resultado-ci.md` correcto; **GA no corrido**                                       |
 
 ---
 
@@ -71,9 +71,9 @@ Orden efectivo alineado con mini-spec:
 - Secuencia: checkout → setup PHP/Node → `composer install` → entorno + SQLite efímero + `migrate --force` → `npm ci` → `composer ci:check` → `npm run build`
 - Un solo `npm run build` en el job
 - Pines SHA **sin cambio** respecto a `main`:
-  - `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1` (# v7.0.1)
-  - `shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962` (# v2)
-  - `actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1` (# v7.1.0)
+    - `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1` (# v7.0.1)
+    - `shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962` (# v2)
+    - `actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1` (# v7.1.0)
 
 ### `.github/dependabot.yml`
 
@@ -85,13 +85,13 @@ Tres bloques `updates` con schedule `weekly`, `cooldown.default-days: 5` y `grou
 
 ### `composer ci:check` — exit **0**
 
-| Gate | Resultado |
-| ---- | --------- |
-| `vp check` | Pass (97 archivos) |
-| `vue-tsc` | Pass |
-| PHPStan | Pass (0 errores) |
-| Pint `--test` | Pass |
-| Pest | **124** tests, **820** assertions |
+| Gate          | Resultado                                   |
+| ------------- | ------------------------------------------- |
+| `vp check`    | Pass (97 archivos)                          |
+| `vue-tsc`     | Pass                                        |
+| PHPStan       | Pass (0 errores)                            |
+| Pint `--test` | Pass                                        |
+| Pest          | **124** tests, **820** assertions           |
 | `node --test` | **34** tests pass (`tests/Unit/*.test.mjs`) |
 
 ### `npm run build` — exit **0**
@@ -102,12 +102,12 @@ Build Vite/`vp build` completado (avisos informativos: `npm` `devdir`, `fontaine
 
 ## 6. Hallazgos (severidad)
 
-| # | Severidad | Hallazgo | Acción sugerida |
-| - | --------- | -------- | --------------- |
-| 1 | **Importante** (entrega, no código) | Sin workflow run en GitHub tras los cambios de CI | Orquestador: `push`/PR y archivar URL o run id cuando cierre entrega |
-| 2 | Mejora | `.github/dependabot.yml` sin newline final en diff vs `main` | EOF newline en commit del bloque |
-| 3 | Mejora | Prueba H-01 (inyectar fallo en `*.test.mjs`) no documentada en `resultado-ci.md` | Implementador: una línea si se ejecutó en su sesión |
-| 4 | Mejora | `resultado-ci.md` lista también archivos formateados por `vp check --fix` ajenos al núcleo CI | Orquestador: commitear scope coherente |
+| #   | Severidad                           | Hallazgo                                                                                      | Acción sugerida                                                      |
+| --- | ----------------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| 1   | **Importante** (entrega, no código) | Sin workflow run en GitHub tras los cambios de CI                                             | Orquestador: `push`/PR y archivar URL o run id cuando cierre entrega |
+| 2   | Mejora                              | `.github/dependabot.yml` sin newline final en diff vs `main`                                  | EOF newline en commit del bloque                                     |
+| 3   | Mejora                              | Prueba H-01 (inyectar fallo en `*.test.mjs`) no documentada en `resultado-ci.md`              | Implementador: una línea si se ejecutó en su sesión                  |
+| 4   | Mejora                              | `resultado-ci.md` lista también archivos formateados por `vp check --fix` ajenos al núcleo CI | Orquestador: commitear scope coherente                               |
 
 No hay hallazgos **bloqueantes** de contrato en el diff auditado.
 
@@ -115,13 +115,13 @@ No hay hallazgos **bloqueantes** de contrato en el diff auditado.
 
 ## 7. Trazabilidad hallazgos j4
 
-| Id | Relación |
-| -- | -------- |
-| **H-01** | Cerrado en diseño y verificación local (Node en `ci:check`) |
-| **H-08** | Cerrado (`ci:check` ya no termina en `@test` con segunda pasada de estáticos) |
-| **SEC-06** | Cerrado (Dependabot ampliado) |
-| **SEC-07** | Node obligatorio en CI — OK; auditorías npm/composer siguen opcionales |
-| **H-05** | `docs/continuidad.md` sin actualizar — coherente con alcance; Documentador tras hito con evidencia GA si orquestador lo pide |
+| Id         | Relación                                                                                                                     |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| **H-01**   | Cerrado en diseño y verificación local (Node en `ci:check`)                                                                  |
+| **H-08**   | Cerrado (`ci:check` ya no termina en `@test` con segunda pasada de estáticos)                                                |
+| **SEC-06** | Cerrado (Dependabot ampliado)                                                                                                |
+| **SEC-07** | Node obligatorio en CI — OK; auditorías npm/composer siguen opcionales                                                       |
+| **H-05**   | `docs/continuidad.md` sin actualizar — coherente con alcance; Documentador tras hito con evidencia GA si orquestador lo pide |
 
 ---
 
@@ -135,11 +135,11 @@ Observación menor: auditor registró **97** archivos en `vp check` vs **96** ci
 
 ## 9. Siguiente paso sugerido
 
-| Rol | Acción |
-| --- | ------ |
+| Rol                             | Acción                                                                                        |
+| ------------------------------- | --------------------------------------------------------------------------------------------- |
 | **Orquestador / Implementador** | Commit/push de `composer.json`, `.github/*` y docs asociados; disparar Actions y pegar run id |
-| **Documentador** | Mantener `estado-orquestacion.md`; continuidad si orquestador pide tras GA |
-| **Auditor** | Nueva pasada solo si cambio material post-push o fallo GA no explicado |
+| **Documentador**                | Mantener `estado-orquestacion.md`; continuidad si orquestador pide tras GA                    |
+| **Auditor**                     | Nueva pasada solo si cambio material post-push o fallo GA no explicado                        |
 
 ---
 
