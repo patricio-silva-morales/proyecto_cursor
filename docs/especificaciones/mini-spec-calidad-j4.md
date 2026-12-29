@@ -10,11 +10,11 @@ Que el operador reciba un resultado coherente cuando el servidor responde con HT
 
 ## Historias de usuario
 
-| Actor | Historia | Criterio |
-| ----- | -------- | -------- |
-| **Operador** | Ante respuesta inválida del servidor (JSON corrupto, cuerpo sin `data` en 200/201 cuando se espera recurso o listado estándar Laravel Resource) | La aplicación **no** trata la operación como éxito; muestra un mensaje comprensible en español. |
-| **Operador** | Al cancelar o cuando falla la operación | Los datos del formulario se conservan (cuberto por [`mini-spec-confirmaciones.md`](mini-spec-confirmaciones.md): cancelar conserva datos; ante error de API, paneles ya ramifican con `if (!resultado.ok)`). |
-| **Revisor** | Al leer informes j4 | Queda claro qué pruebas **se ejecutaron** (con salida citada) frente a lo **pendiente** o fuera de alcance del hito. |
+| Actor        | Historia                                                                                                                                        | Criterio                                                                                                                                                                                                     |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Operador** | Ante respuesta inválida del servidor (JSON corrupto, cuerpo sin `data` en 200/201 cuando se espera recurso o listado estándar Laravel Resource) | La aplicación **no** trata la operación como éxito; muestra un mensaje comprensible en español.                                                                                                              |
+| **Operador** | Al cancelar o cuando falla la operación                                                                                                         | Los datos del formulario se conservan (cuberto por [`mini-spec-confirmaciones.md`](mini-spec-confirmaciones.md): cancelar conserva datos; ante error de API, paneles ya ramifican con `if (!resultado.ok)`). |
+| **Revisor**  | Al leer informes j4                                                                                                                             | Queda claro qué pruebas **se ejecutaron** (con salida citada) frente a lo **pendiente** o fuera de alcance del hito.                                                                                         |
 
 ## Cliente HTTP — endpoints JSON actuales (`/api/*`)
 
@@ -22,13 +22,13 @@ Aplica a las peticiones que hoy pasan por `requestUnidades` en `src/services/uni
 
 ### Cuándo no es éxito
 
-| Situación | HTTP | Tratamiento cliente |
-| --------- | ---- | ------------------- |
-| Cuerpo no parseable como JSON | 200 o 201 | **No** es éxito → `kind: 'protocol'` |
-| JSON parseable pero **sin** propiedad `data` cuando se espera recurso o listado estándar (respuesta típica Resource del laboratorio) | 200 o 201 | **No** es éxito → `kind: 'protocol'` |
-| Validación Laravel | 422 | Sin cambio → `kind: 'validation'` (`message`, `errors`) |
-| Otro error HTTP con respuesta | ≠ 422 | Sin cambio → `kind: 'http'` |
-| Fallo de red / `fetch` lanza | — | Sin cambio → `kind: 'connection'` |
+| Situación                                                                                                                            | HTTP      | Tratamiento cliente                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------ | --------- | ------------------------------------------------------- |
+| Cuerpo no parseable como JSON                                                                                                        | 200 o 201 | **No** es éxito → `kind: 'protocol'`                    |
+| JSON parseable pero **sin** propiedad `data` cuando se espera recurso o listado estándar (respuesta típica Resource del laboratorio) | 200 o 201 | **No** es éxito → `kind: 'protocol'`                    |
+| Validación Laravel                                                                                                                   | 422       | Sin cambio → `kind: 'validation'` (`message`, `errors`) |
+| Otro error HTTP con respuesta                                                                                                        | ≠ 422     | Sin cambio → `kind: 'http'`                             |
+| Fallo de red / `fetch` lanza                                                                                                         | —         | Sin cambio → `kind: 'connection'`                       |
 
 ### Resultado normalizado — `kind: 'protocol'`
 
@@ -56,24 +56,24 @@ Endpoints futuros con **204 No Content** u otros cuerpos vacíos intencionales r
 
 ## Alcance de implementación (Bloque 8)
 
-| Incluye | No incluye |
-| ------- | ---------- |
-| Corrección mínima en `requestUnidades` (`src/services/unidadesApi.js`) | Extraer cliente común (`apiClient.js`) — **Bloque 11** (modernización nombre/módulo) |
-| Ampliación de pruebas Node en `tests/Unit/test-unidadesApi.test.mjs` (y actualización de criterio U6 en `docs/pruebas/test-unidades.md` si el Implementador documenta el nuevo caso) | Cambiar rutas, controladores, Form Requests ni respuestas 422 del servidor |
-| Verificación de que consumidores (`unidadesApi`, `responsablesApi`, `solicitudesApi`) siguen usando el mismo export sin cambio de firma pública | Cambios de UI salvo fallo confirmado post-fix (Bloque 4 no reportó fallo en conservación de formularios ni éxito falso por protocolo en paneles; el hueco es el cliente) |
+| Incluye                                                                                                                                                                              | No incluye                                                                                                                                                               |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Corrección mínima en `requestUnidades` (`src/services/unidadesApi.js`)                                                                                                               | Extraer cliente común (`apiClient.js`) — **Bloque 11** (modernización nombre/módulo)                                                                                     |
+| Ampliación de pruebas Node en `tests/Unit/test-unidadesApi.test.mjs` (y actualización de criterio U6 en `docs/pruebas/test-unidades.md` si el Implementador documenta el nuevo caso) | Cambiar rutas, controladores, Form Requests ni respuestas 422 del servidor                                                                                               |
+| Verificación de que consumidores (`unidadesApi`, `responsablesApi`, `solicitudesApi`) siguen usando el mismo export sin cambio de firma pública                                      | Cambios de UI salvo fallo confirmado post-fix (Bloque 4 no reportó fallo en conservación de formularios ni éxito falso por protocolo en paneles; el hueco es el cliente) |
 
 ## Pruebas (criterios `node:test`)
 
 Ubicación referencia: `tests/Unit/test-unidadesApi.test.mjs` (caso U6 y ampliaciones del Bloque 8).
 
-| Caso | Mock `fetch` | Aserciones esperadas |
-| ---- | ------------ | -------------------- |
-| **Éxito válido** | 200, JSON `{ data: [...] }` o `{ data: {...}, meta?: ... }` | `ok: true`, `data` presente |
-| **JSON inválido** | 200 o 201, `json()` lanza o cuerpo no JSON | `ok: false`, `kind: 'protocol'`, `errors: null`, `status` coherente |
-| **Sin `data` en 2xx** | 200/201, JSON `{}` o `{ message: '...' }` sin `data` | `ok: false`, `kind: 'protocol'` |
-| **Regresión 422** | 422, `message` + `errors` | `ok: false`, `kind: 'validation'` (comportamiento actual U6) |
-| **Regresión HTTP** | p. ej. 404 con `message` | `ok: false`, `kind: 'http'` (comportamiento actual U6) |
-| **Regresión conexión** | `fetch` lanza | `ok: false`, `kind: 'connection'` |
+| Caso                   | Mock `fetch`                                                | Aserciones esperadas                                                |
+| ---------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------- |
+| **Éxito válido**       | 200, JSON `{ data: [...] }` o `{ data: {...}, meta?: ... }` | `ok: true`, `data` presente                                         |
+| **JSON inválido**      | 200 o 201, `json()` lanza o cuerpo no JSON                  | `ok: false`, `kind: 'protocol'`, `errors: null`, `status` coherente |
+| **Sin `data` en 2xx**  | 200/201, JSON `{}` o `{ message: '...' }` sin `data`        | `ok: false`, `kind: 'protocol'`                                     |
+| **Regresión 422**      | 422, `message` + `errors`                                   | `ok: false`, `kind: 'validation'` (comportamiento actual U6)        |
+| **Regresión HTTP**     | p. ej. 404 con `message`                                    | `ok: false`, `kind: 'http'` (comportamiento actual U6)              |
+| **Regresión conexión** | `fetch` lanza                                               | `ok: false`, `kind: 'connection'`                                   |
 
 Ejecución local: `node --test tests/Unit/test-unidadesApi.test.mjs` (suite completa `tests/Unit/*.test.mjs` opcional tras el fix).
 
@@ -81,11 +81,11 @@ Ejecución local: `node --test tests/Unit/test-unidadesApi.test.mjs` (suite comp
 
 ## Aceptación
 
-- A1 — 200/201 con JSON inválido → `protocol`, UI no éxito.  
-- A2 — 200/201 sin `data` → `protocol`.  
-- A3 — 200/201 con `data` → `ok: true` (sin regresión).  
-- A4 — 422 / 404 / red → mismos `kind` que antes (U6).  
-- A5 — Sin reintentos automáticos en POST/PATCH/PUT.  
+- A1 — 200/201 con JSON inválido → `protocol`, UI no éxito.
+- A2 — 200/201 sin `data` → `protocol`.
+- A3 — 200/201 con `data` → `ok: true` (sin regresión).
+- A4 — 422 / 404 / red → mismos `kind` que antes (U6).
+- A5 — Sin reintentos automáticos en POST/PATCH/PUT.
 - A6 — Sin cambio en contratos HTTP del backend ni en mensajes 422 de Laravel.
 
 ## Fuera de alcance
@@ -94,5 +94,5 @@ Autenticación, throttle 429 (véase H-04 en [`auditoria-inicial.md`](../jornada
 
 ## Trazabilidad
 
-- Relacionado con hallazgo **H-03** (cliente compartido vía `requestUnidades`): este hito corrige **semántica de éxito** en 2xx; la **deuda de nombrado/módulo** sigue para Bloque 11.  
+- Relacionado con hallazgo **H-03** (cliente compartido vía `requestUnidades`): este hito corrige **semántica de éxito** en 2xx; la **deuda de nombrado/módulo** sigue para Bloque 11.
 - Plan de ejecución: [`plan-correcciones.md`](../jornada4/plan-correcciones.md).

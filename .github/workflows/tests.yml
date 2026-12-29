@@ -31,8 +31,21 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Setup Application
-        run: composer setup
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Prepare application environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          touch database/database.sqlite
+          php artisan migrate --force
+
+      - name: Install Node dependencies
+        run: npm ci
 
       - name: Run CI Checks
         run: composer ci:check
+
+      - name: Build frontend
+        run: npm run build

@@ -9,11 +9,11 @@ Corregir falsa positividad en HTTP 200/201 cuando el cuerpo no es JSON válido o
 
 ## Archivos tocados
 
-| Archivo | Cambio |
-| ------- | ------ |
-| `src/services/unidadesApi.js` | `protocolResult`; en `response.ok`, comprobar `body` antes de devolver éxito |
+| Archivo                                | Cambio                                                                        |
+| -------------------------------------- | ----------------------------------------------------------------------------- |
+| `src/services/unidadesApi.js`          | `protocolResult`; en `response.ok`, comprobar `body` antes de devolver éxito  |
 | `tests/Unit/test-unidadesApi.test.mjs` | Nuevo caso **U6b** (protocol + éxito con `data`); U6 sin cambio de aserciones |
-| `docs/pruebas/test-unidades.md` | Fila U6 ampliada con subcasos `protocol` y referencia U6b |
+| `docs/pruebas/test-unidades.md`        | Fila U6 ampliada con subcasos `protocol` y referencia U6b                     |
 
 **Sin cambios:** `apiClient.js` (no existe / fuera de alcance), backend, `responsablesApi.js`, `solicitudesApi.js` (siguen importando `requestUnidades`).
 
@@ -85,23 +85,23 @@ Si el JSON parseable es `{ "data": null }`, la propiedad `data` **existe** → e
 
 ## Casos U6b cubiertos
 
-| Subcaso | Mock | Resultado |
-| ------- | ---- | --------- |
-| JSON inválido | 200 / 201, `json()` lanza | `protocol`, `errors: null` |
-| Sin `data` | 200 `{}`, 201 `{ message }` | `protocol` |
-| Éxito | 200 `{ data, meta }` | `ok: true` |
-| Regresión | U6: 422, 404, red | Sin cambio (`validation`, `http`, `connection`) |
+| Subcaso       | Mock                        | Resultado                                       |
+| ------------- | --------------------------- | ----------------------------------------------- |
+| JSON inválido | 200 / 201, `json()` lanza   | `protocol`, `errors: null`                      |
+| Sin `data`    | 200 `{}`, 201 `{ message }` | `protocol`                                      |
+| Éxito         | 200 `{ data, meta }`        | `ok: true`                                      |
+| Regresión     | U6: 422, 404, red           | Sin cambio (`validation`, `http`, `connection`) |
 
 U6b restaura `globalThis.fetch` en `finally`.
 
 ## Pendiente / no ejecutado en este bloque
 
-| Verificación | Estado |
-| ------------ | ------ |
-| `php artisan test` | No ejecutado (solo cliente JS; sin cambio servidor) |
+| Verificación        | Estado                                                                  |
+| ------------------- | ----------------------------------------------------------------------- |
+| `php artisan test`  | No ejecutado (solo cliente JS; sin cambio servidor)                     |
 | `composer ci:check` | Pendiente orquestador/auditor (puede fallar por formato docs j4 previo) |
-| Migraciones | No aplicadas (prohibido destructivo) |
-| Commit / push | Orquestador tras revisión Auditor |
+| Migraciones         | No aplicadas (prohibido destructivo)                                    |
+| Commit / push       | Orquestador tras revisión Auditor                                       |
 
 ## Texto para auditor
 

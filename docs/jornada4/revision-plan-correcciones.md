@@ -2,13 +2,13 @@
 
 ## Metadatos
 
-| Campo | Valor |
-| --- | --- |
-| Fecha | 2026-12-29 |
-| Auditor j4 | `j4-auditor` (solo lectura) |
-| Modelo | `composer-2.5` |
-| ID subagente (Task) | `e9697e09-3362-41b3-b0f4-b793af524ce1` |
-| Veredicto | **APROBADO CON OBSERVACIONES** |
+| Campo                  | Valor                                                                            |
+| ---------------------- | -------------------------------------------------------------------------------- |
+| Fecha                  | 2026-12-29                                                                       |
+| Auditor j4             | `j4-auditor` (solo lectura)                                                      |
+| Modelo                 | `composer-2.5`                                                                   |
+| ID subagente (Task)    | `e9697e09-3362-41b3-b0f4-b793af524ce1`                                           |
+| Veredicto              | **APROBADO CON OBSERVACIONES**                                                   |
 | `limitaciones_lectura` | No se ejecutaron pruebas; revisión por lectura de fuentes y grep en componentes. |
 
 ## Archivos revisados
@@ -22,26 +22,26 @@
 
 ## Contraste código vs mini-spec — ¿defecto bien descrito?
 
-| Aspecto | Mini-spec | Código / plan | Conclusión |
-| --- | --- | --- | --- |
-| 200/201, JSON no parseable → `body === null` | `ok: false`, `kind: 'protocol'` | Hoy `ok: true`, `data: undefined` (L52–66) | **Correcto** en el plan (tabla escenarios + cita L60–66) |
-| 200/201, JSON sin `data` | `protocol` | Hoy `ok: true` con `{ message }` | **Correcto** |
-| 200/201 con `data` | Sin regresión | Rama actual | **Correcto** |
-| Forma `protocol` | `errors: null`, `status` 200/201, mensaje español | Plan remite a mini-spec; implementación pendiente Bloque 8 | **Adecuado** (detalle de aserciones en tests no está en el plan — ver observación 1) |
-| 422 / http / connection | Sin cambio (U6) | Código y U6 actuales | **Correcto** |
-| 204 / `apiClient.js` | Fuera de alcance | Plan y mini-spec explícitos | **Correcto** |
+| Aspecto                                      | Mini-spec                                         | Código / plan                                              | Conclusión                                                                           |
+| -------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| 200/201, JSON no parseable → `body === null` | `ok: false`, `kind: 'protocol'`                   | Hoy `ok: true`, `data: undefined` (L52–66)                 | **Correcto** en el plan (tabla escenarios + cita L60–66)                             |
+| 200/201, JSON sin `data`                     | `protocol`                                        | Hoy `ok: true` con `{ message }`                           | **Correcto**                                                                         |
+| 200/201 con `data`                           | Sin regresión                                     | Rama actual                                                | **Correcto**                                                                         |
+| Forma `protocol`                             | `errors: null`, `status` 200/201, mensaje español | Plan remite a mini-spec; implementación pendiente Bloque 8 | **Adecuado** (detalle de aserciones en tests no está en el plan — ver observación 1) |
+| 422 / http / connection                      | Sin cambio (U6)                                   | Código y U6 actuales                                       | **Correcto**                                                                         |
+| 204 / `apiClient.js`                         | Fuera de alcance                                  | Plan y mini-spec explícitos                                | **Correcto**                                                                         |
 
 ## ¿El plan omite pasos críticos?
 
-| Paso crítico | En plan | Observación |
-| --- | --- | --- |
-| TDD: tests nuevos antes del fix | Paso 1 | OK |
-| Fix mínimo en `requestUnidades` | Paso 2 | OK |
-| Consumidores (`responsablesApi`, `solicitudesApi`) | Paso 3 | OK; conviene **elevar a obligatorio** `node --test` de `test-responsablesApi.test.mjs` y `test-solicitudesApi.test.mjs` (archivos existen; el cliente es compartido) |
-| Paneles / mensaje `protocol` | Paso 4 condicional | OK — código UI ya usa `!resultado.ok` y `message` |
-| Actualizar `docs/pruebas/test-unidades.md` | Paso 5 opcional implícito | Coherente con mini-spec |
-| Informe `resultado-correcciones.md` | Paso 6 | OK |
-| **Restore de `globalThis.fetch` en tests** | No mencionado | No bloqueante: U5/U6 ya reasignan `fetch` por caso dentro del test (U6 encadena mocks). Mismo patrón aceptable para casos `protocol`; no exige cambio del plan si se mantiene convención actual |
+| Paso crítico                                       | En plan                   | Observación                                                                                                                                                                                     |
+| -------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TDD: tests nuevos antes del fix                    | Paso 1                    | OK                                                                                                                                                                                              |
+| Fix mínimo en `requestUnidades`                    | Paso 2                    | OK                                                                                                                                                                                              |
+| Consumidores (`responsablesApi`, `solicitudesApi`) | Paso 3                    | OK; conviene **elevar a obligatorio** `node --test` de `test-responsablesApi.test.mjs` y `test-solicitudesApi.test.mjs` (archivos existen; el cliente es compartido)                            |
+| Paneles / mensaje `protocol`                       | Paso 4 condicional        | OK — código UI ya usa `!resultado.ok` y `message`                                                                                                                                               |
+| Actualizar `docs/pruebas/test-unidades.md`         | Paso 5 opcional implícito | Coherente con mini-spec                                                                                                                                                                         |
+| Informe `resultado-correcciones.md`                | Paso 6                    | OK                                                                                                                                                                                              |
+| **Restore de `globalThis.fetch` en tests**         | No mencionado             | No bloqueante: U5/U6 ya reasignan `fetch` por caso dentro del test (U6 encadena mocks). Mismo patrón aceptable para casos `protocol`; no exige cambio del plan si se mantiene convención actual |
 
 ## Alineación Bloque 4 (sin UI fixes innecesarios)
 

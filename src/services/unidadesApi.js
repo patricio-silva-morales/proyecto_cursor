@@ -69,9 +69,9 @@ export async function requestUnidades(path, options = {}) {
 
     if (response.ok) {
         if (
-            body === null
-            || typeof body !== 'object'
-            || !Object.hasOwn(body, 'data')
+            body === null ||
+            typeof body !== 'object' ||
+            !Object.hasOwn(body, 'data')
         ) {
             return protocolResult(response);
         }
