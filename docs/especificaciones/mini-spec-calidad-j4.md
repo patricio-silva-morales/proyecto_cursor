@@ -1,8 +1,12 @@
 # Mini-spec: calidad del cliente HTTP (jornada 4)
 
-Reglas comunes del laboratorio en [`AGENTS.md`](../../AGENTS.md). Contratos de API y pantallas sin cambio en este incremento: [`mini-spec-unidades.md`](mini-spec-unidades.md), [`mini-spec-responsables.md`](mini-spec-responsables.md), [`mini-spec-solicitudes.md`](mini-spec-solicitudes.md), [`mini-spec-ui.md`](mini-spec-ui.md), [`mini-spec-navegacion.md`](mini-spec-navegacion.md). Cliente actual descrito en [`arquitectura.md`](../arquitectura.md) (módulo `src/services/unidadesApi.js`).
+Reglas comunes del laboratorio en [`AGENTS.md`](../../AGENTS.md). Contratos de API y pantallas sin cambio en este incremento: [`mini-spec-unidades.md`](mini-spec-unidades.md), [`mini-spec-responsables.md`](mini-spec-responsables.md), [`mini-spec-solicitudes.md`](mini-spec-solicitudes.md), [`mini-spec-ui.md`](mini-spec-ui.md), [`mini-spec-navegacion.md`](mini-spec-navegacion.md). Transporte JSON compartido en **`src/services/httpClient.js`** (`requestJson`); módulos de dominio (`unidadesApi.js`, `responsablesApi.js`, `solicitudesApi.js`) y el alias **`requestUnidades`** — ver [`arquitectura.md`](../arquitectura.md).
 
 **Este documento no modifica** rutas `/api/*`, códigos HTTP del servidor ni la forma del JSON de validación **422** (`message`, `errors`).
+
+### Nota post-modernización (Bloque 11, j4)
+
+El transporte JSON compartido vive en **`src/services/httpClient.js`** (`requestJson`). Los módulos `unidadesApi.js`, `responsablesApi.js` y `solicitudesApi.js` delegan en él. **`requestUnidades`** en `unidadesApi.js` se mantiene como **alias** de compatibilidad (reexport hacia `requestJson`). La semántica de `kind` (`protocol`, `validation`, `http`, `connection`) definida aquí aplica al resultado de `requestJson`. Detalle estructural: [`mini-spec-modernizacion-http-j4.md`](mini-spec-modernizacion-http-j4.md) y [`arquitectura.md`](../arquitectura.md).
 
 ## Objetivo
 
@@ -18,7 +22,7 @@ Que el operador reciba un resultado coherente cuando el servidor responde con HT
 
 ## Cliente HTTP — endpoints JSON actuales (`/api/*`)
 
-Aplica a las peticiones que hoy pasan por `requestUnidades` en `src/services/unidadesApi.js` (unidades, y por importación `responsablesApi.js` / `solicitudesApi.js`).
+Aplica a las peticiones JSON `/api/*` que resuelve **`requestJson`** en `src/services/httpClient.js`, usadas desde `unidadesApi.js`, `responsablesApi.js` y `solicitudesApi.js`. **`requestUnidades`** en `unidadesApi.js` es **alias** de compatibilidad (reexport hacia `requestJson`).
 
 ### Cuándo no es éxito
 
@@ -54,13 +58,22 @@ El mensaje debe indicar que la respuesta del servidor no tiene el formato espera
 
 Endpoints futuros con **204 No Content** u otros cuerpos vacíos intencionales requieren **contrato separado** (función o rama dedicada). **Fuera** de este incremento: hoy no hay rutas API 204 en el laboratorio.
 
-## Alcance de implementación (Bloque 8)
+## Alcance de implementación
 
-| Incluye                                                                                                                                                                              | No incluye                                                                                                                                                               |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Corrección mínima en `requestUnidades` (`src/services/unidadesApi.js`)                                                                                                               | Extraer cliente común (`apiClient.js`) — **Bloque 11** (modernización nombre/módulo)                                                                                     |
-| Ampliación de pruebas Node en `tests/Unit/test-unidadesApi.test.mjs` (y actualización de criterio U6 en `docs/pruebas/test-unidades.md` si el Implementador documenta el nuevo caso) | Cambiar rutas, controladores, Form Requests ni respuestas 422 del servidor                                                                                               |
-| Verificación de que consumidores (`unidadesApi`, `responsablesApi`, `solicitudesApi`) siguen usando el mismo export sin cambio de firma pública                                      | Cambios de UI salvo fallo confirmado post-fix (Bloque 4 no reportó fallo en conservación de formularios ni éxito falso por protocolo en paneles; el hueco es el cliente) |
+### Bloque 8 (hecho — commit `648e0f3`)
+
+| Incluye                                                                                                                    | No incluye (en ese hito)                                                   |
+| -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Corrección mínima de semántica `kind: 'protocol'` (entonces en `requestUnidades` / `unidadesApi.js`)                       | Cambiar rutas, controladores, Form Requests ni respuestas 422 del servidor |
+| Ampliación de pruebas Node en `tests/Unit/test-unidadesApi.test.mjs` (U6b; criterio U6 en `docs/pruebas/test-unidades.md`) | Cambios de UI salvo fallo confirmado post-fix                              |
+| Verificación de que consumidores heredan el comportamiento vía el mismo export                                             | Extracción del transporte a módulo común (planificado Bloque 11)           |
+
+### Bloque 11 (hecho — commit `75b1f75`)
+
+| Incluye                                                                                                                    | No incluye                                                                 |
+| -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `src/services/httpClient.js` con `requestJson`; dominio en APIs por recurso; **alias** `requestUnidades` sin romper firmas | Paquetes nuevos, rutas 204, cambio de contratos 422 / mensajes del backend |
+| Paridad de `kind` respecto a Bloque 8; suite Node **34/34**                                                                | Reintentos automáticos en escrituras                                       |
 
 ## Pruebas (criterios `node:test`)
 
@@ -90,9 +103,9 @@ Ejecución local: `node --test tests/Unit/test-unidadesApi.test.mjs` (suite comp
 
 ## Fuera de alcance
 
-Autenticación, throttle 429 (véase H-04 en [`auditoria-inicial.md`](../jornada4/auditoria-inicial.md)), extracción del cliente a módulo común (modernización j4 Bloque 11), endpoints 204, migraciones, paquetes nuevos.
+Autenticación, throttle 429 (véase H-04 en [`auditoria-inicial.md`](../jornada4/auditoria-inicial.md)), endpoints 204, migraciones, paquetes nuevos. (La extracción a `httpClient.js` ya se realizó en Bloque 11.)
 
 ## Trazabilidad
 
-- Relacionado con hallazgo **H-03** (cliente compartido vía `requestUnidades`): este hito corrige **semántica de éxito** en 2xx; la **deuda de nombrado/módulo** sigue para Bloque 11.
+- **H-03:** semántica `protocol` cerrada en Bloque 8; estructura **`httpClient.js`** + alias `requestUnidades` cerrada en Bloque 11 (`75b1f75`).
 - Plan de ejecución: [`plan-correcciones.md`](../jornada4/plan-correcciones.md).

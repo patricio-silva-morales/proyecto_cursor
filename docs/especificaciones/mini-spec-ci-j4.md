@@ -29,7 +29,7 @@ Debe ejecutar, **en este orden**, sin `continue-on-error` implícito (cualquier 
 | 3   | Análisis estático PHP       | `phpstan analyse --memory-limit=512M`      | Una sola pasada (no repetir dentro del mismo `ci:check`).                 |
 | 4   | Estilo PHP                  | `pint --parallel --test`                   | Equivalente a `@lint:check`.                                              |
 | 5   | Pest (Feature/Unit PHP)     | `php artisan test`                         | Tras `php artisan config:clear` si el script `test` de Composer lo exige. |
-| 6   | Tests Node del cliente      | `node --test tests/Unit/*.test.mjs`        | Suite documentada (p. ej. 33 tests); obligatoria en CI.                   |
+| 6   | Tests Node del cliente      | `node --test tests/Unit/*.test.mjs`        | Suite documentada (**34** tests tras U6b, Bloque 8); obligatoria en CI.   |
 
 **No** debe invocarse un sub-script que vuelva a ejecutar PHPStan o `vue-tsc` si ya corrieron en los pasos 2–3 (**H-08**). El script Composer `test` puede seguir existiendo para desarrollo, pero `ci:check` debe componer los pasos de forma explícita o delegar en un script `test:ci` sin duplicar estáticos.
 
