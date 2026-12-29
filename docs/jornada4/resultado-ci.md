@@ -50,8 +50,18 @@
 
 ## Validación remota GitHub Actions
 
-**No ejecutada.** No hubo `git push` en esta sesión; no hay URL ni run id de workflow.  
-Declarar «Actions en verde» requiere un run remoto **después** de merge/push de estos cambios (mini-spec §Validación local vs remota).
+### Push rama `j4/calidad-modernizacion` (2026-12-29)
+
+- **Remoto:** `origin` → `github.com/patricio-silva-morales/proyecto_cursor`
+- **HEAD publicado:** `5ec08e5` (commits profundización `11feeb6`, `2bc8fab`, `5ec08e5` sobre cierre j4)
+- **Verificación local pre-push:** `composer ci:check` (125 Pest, 41 Node) y `npm run build` — exit 0
+
+### Pull request y workflow
+
+- **PR:** abrir manualmente (CLI `gh` no disponible en el entorno del orquestador):
+  https://github.com/patricio-silva-morales/proyecto_cursor/compare/main...j4/calidad-modernizacion?expand=1
+- **Disparador Actions:** el job `tests` corre en `pull_request` (y `push` a `main`); hasta que exista el PR, **no** hay run archivado.
+- **Run id / URL:** pendiente de pegar tras el primer workflow en el PR (mini-spec §Validación local vs remota).
 
 ---
 
