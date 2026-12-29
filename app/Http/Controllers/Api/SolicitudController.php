@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Actions\AsignarResponsableSolicitud;
+use App\Actions\TransicionarEstadoSolicitud;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\IndexSolicitudRequest;
 use App\Http\Requests\StoreSolicitudRequest;
@@ -97,31 +98,23 @@ class SolicitudController extends Controller
         ]);
     }
 
-    public function updateEstado(UpdateSolicitudEstadoRequest $request, string $solicitud): JsonResponse
-    {
+    public function updateEstado(
+        UpdateSolicitudEstadoRequest $request,
+        string $solicitud,
+        TransicionarEstadoSolicitud $transicionar,
+    ): JsonResponse {
         $registro = Solicitud::buscar($solicitud);
 
         if ($registro === null) {
             return $this->solicitudNoEncontrada();
         }
 
-        $estado = $request->validated('estado');
-
-        if (! $registro->puedeTransicionarA($estado)) {
-            return response()->json([
-                'message' => 'Los datos enviados no son válidos.',
-                'errors' => [
-                    'estado' => ['La transición de estado no está permitida.'],
-                ],
-            ], 422);
-        }
-
-        $registro->update([
-            'estado' => $estado,
-        ]);
+        $actualizada = $transicionar($registro, $request->validated('estado'));
 
         return response()->json([
-            'data' => (new SolicitudResource($registro->refresh()->load(['unidad', 'responsable'])))->resolve(),
+            'data' => (new SolicitudResource(
+                $actualizada->load(['unidad', 'responsable']),
+            ))->resolve(),
         ]);
     }
 

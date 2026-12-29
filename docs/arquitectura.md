@@ -30,15 +30,16 @@ Rutas web: `/`, `/unidades`, `/responsables`, `/solicitudes`, `/solicitudes/{id}
 
 ## Capas
 
-| Capa         | Responsabilidad                       | Piezas principales                                                                                   |
-| ------------ | ------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Entrada web  | Rutas Inertia                         | `routes/web.php`, `resources/js/pages/*.vue`                                                         |
-| Interfaz     | Layout, menú, paneles por módulo      | `src/layouts/AppLayout.vue`, `src/components/*Panel.vue`, `AppMenu.vue`                              |
-| Cliente HTTP | `fetch`, errores JSON (`requestJson`) | `src/services/httpClient.js`; dominio en `unidadesApi.js`, `responsablesApi.js`, `solicitudesApi.js` |
-| API          | Throttle, CORS, origen en mutaciones  | `routes/api.php`, `VerificarOrigenLaboratorio`                                                       |
-| Aplicación   | Validación, Resources, orquestación   | Form Requests, `*Controller`, `*Resource`                                                            |
-| Dominio      | Modelos y reglas no triviales         | `Unidad`, `Responsable`, `Solicitud`, `AsignarResponsableSolicitud`                                  |
-| Persistencia | Migraciones y SQLite                  | `database/migrations`, `database/jornada3.sqlite`                                                    |
+| Capa         | Responsabilidad                        | Piezas principales                                                                                                                  |
+| ------------ | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Entrada web  | Rutas Inertia                          | `routes/web.php`, `resources/js/pages/*.vue`                                                                                        |
+| Interfaz     | Layout, menú, paneles por módulo       | `src/layouts/AppLayout.vue`, `src/components/*Panel.vue`, `AppMenu.vue`                                                             |
+| Cliente HTTP | `fetch`, errores JSON (`requestJson`)  | `src/services/httpClient.js` (`kind`: `validation`, `http`, `connection`, `protocol`, `aborted`); dominio en `*Api.js`              |
+| UI listados  | Evitar carreras en consultas (parcial) | `src/lib/cargaListado.js` → `UnidadesPanel` (`signal` en `listarUnidades`); ver `jornada4/profundizacion/mini-spec-robustez-red.md` |
+| API          | Throttle, CORS, origen en mutaciones   | `routes/api.php`, `VerificarOrigenLaboratorio`                                                                                      |
+| Aplicación   | Validación, Resources, orquestación    | Form Requests, `*Controller`, `*Resource`                                                                                           |
+| Dominio      | Modelos y reglas no triviales          | `Unidad`, `Responsable`, `Solicitud`, `AsignarResponsableSolicitud`, `TransicionarEstadoSolicitud`                                  |
+| Persistencia | Migraciones y SQLite                   | `database/migrations`, `database/jornada3.sqlite`                                                                                   |
 
 ## APIs y límites
 
@@ -53,7 +54,7 @@ Listados inválidos (`activo`, `estado`, `responsable`, `page`, `per_page`): **4
 ### Solicitudes y responsables
 
 - Alta de solicitud **no** persiste `responsable_id` del cliente; asignación vía `PATCH …/responsable`.
-- Reglas de asignación centralizadas en **`AsignarResponsableSolicitud`** (solo `pendiente`/`en_proceso`, responsable activo, cerrada → 422).
+- Reglas de asignación en **`AsignarResponsableSolicitud`**; transiciones de estado en **`TransicionarEstadoSolicitud`** (matriz en `Solicitud::puedeTransicionarA`).
 - `SolicitudResource` incluye `responsable: { id, nombre, activo } | null` en listado y detalle.
 
 ### Responsables
@@ -91,7 +92,7 @@ Pruebas automatizadas de API usan SQLite **en memoria** (`phpunit.xml`).
 
 - **Comando canónico:** `composer ci:check` — `npm run check`, `vue-tsc`, PHPStan (512M), Pint + Pest, luego `node --test tests/Unit/*.test.mjs` (contrato en `mini-spec-ci-j4.md`). El workflow `.github/workflows/tests.yml` ejecuta la misma batería tras `migrate --force` en SQLite efímero; `npm run build` es paso separado al final del job.
 - **Pest:** `tests/Feature/test-Unidad*.php`, `test-ResponsableApiTest.php`, `test-SolicitudApiTest.php`, `test-InicioTest.php`, Unit PHP (**124** tests en rama j4).
-- **Node:** `tests/Unit/*.test.mjs` (cliente HTTP, APIs de dominio, inspección de fuentes Vue; **34** tests en rama j4).
+- **Node:** `tests/Unit/*.test.mjs` (cliente HTTP, APIs de dominio, `cargaListado`, inspección de fuentes Vue; **40** tests tras profundización en working tree).
 - **Planes:** `pruebas/test-unidades.md`, `test-solicitudes.md`, `test-inicio.md`, **`test-responsables.md`**, **`pruebas-aceptacion-jornada3.md`**.
 - **PHPStan** nivel 7 sobre `app/`.
 

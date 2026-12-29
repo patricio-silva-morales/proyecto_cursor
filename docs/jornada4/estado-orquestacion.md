@@ -271,17 +271,35 @@ Consolida H-01…H-08, SEC-01…SEC-10, aceptación UI parciales y riesgos lab; 
 
 ## Procesos y política git (cierre Bloque 12)
 
-| Ítem                                | Estado                                                                                                                                                                            |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `php artisan serve` + `npm run dev` | **Pueden seguir activos** desde Bloque 4 (no reiniciados ni detenidos en Bloque 12)                                                                                               |
-| Merge a `main`                      | **No** en Bloque 12                                                                                                                                                               |
-| Push remoto                         | **No**                                                                                                                                                                            |
+| Ítem                                | Estado                                                                                        |
+| ----------------------------------- | --------------------------------------------------------------------------------------------- |
+| `php artisan serve` + `npm run dev` | **Pueden seguir activos** desde Bloque 4 (no reiniciados ni detenidos en Bloque 12)           |
+| Merge a `main`                      | **No** en Bloque 12                                                                           |
+| Push remoto                         | **No**                                                                                        |
 | Commits j4 en rama                  | `648e0f3` protocol · `9bc0cca` CI · `75b1f75` modernización · **`9d2cb42`** cierre documental |
 
 **SEC-02** (clientes sin `Origin`) = diseño probado del lab — no cambiar en silencio.
 
-## Próxima acción (post-clase / orquestador)
+## Profundización (post Bloque 12)
 
-1. **Commit** documental Bloque 12 (`continuidad.md`, `informe-auditoria.md`, `estado-orquestacion.md`, etc.) cuando lo indique el orquestador.
-2. **GA remoto:** tras push/PR, archivar URL o run id (`mini-spec-ci-j4.md` §Validación remota).
-3. Pendientes técnicos no bloqueantes: H-02/H-04/H-07, A11, Shift+Tab, ampliación Dependabot/audit (ver `informe-auditoria.md`).
+Actividades **2026-12-29**. Índice: [`profundizacion/README.md`](profundizacion/README.md). Retoma: [`../continuidad.md`](../continuidad.md). **Ningún commit** de profundización al cierre de esta bitácora.
+
+| #   | Tema                         | Artefactos                                                                                                                                                                              | Implementación                                                                                                             | Auditoría         |
+| --- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| P1  | Calidad pruebas (mutaciones) | [`profundizacion/calidad-pruebas.md`](profundizacion/calidad-pruebas.md)                                                                                                                | Refuerzo Pest **A6**; worktree `proyecto1-eval-mutaciones` (desechable)                                                    | ACEPTADO          |
+| P2  | Robustez red / UX            | [`profundizacion/mini-spec-robustez-red.md`](profundizacion/mini-spec-robustez-red.md), [`profundizacion/robustez-red.md`](profundizacion/robustez-red.md)                              | `cargaListado.js`, `UnidadesPanel`, `httpClient` (`aborted`), `unidadesApi` `signal`; Node L1/L1b/F1–F2 + httpClient tests | ACEPTADO (núcleo) |
+| P3  | Arquitectura transiciones    | [`profundizacion/arquitectura-transiciones.md`](profundizacion/arquitectura-transiciones.md), [`resultado-transiciones-refactor.md`](profundizacion/resultado-transiciones-refactor.md) | **Implementado:** `TransicionarEstadoSolicitud`, controlador delega, Pest **ST1**; `composer ci:check` verde 2026-12-29    | Código + doc      |
+
+| Verificación profundización P2 | Resultado                                    |
+| ------------------------------ | -------------------------------------------- |
+| `composer ci:check`            | **Verde** 2026-12-29 (Pest 124, Node 40)     |
+| Navegador `/unidades`          | **Pendiente** — no bloquea cierre documental |
+
+**No hecho en profundización:** extender `cargaListado` a otros paneles/selectores; push/merge `main`.
+
+## Próxima acción (orquestador)
+
+1. **Commits** sugeridos en bloques: (P1) A6 + `calidad-pruebas.md`; (P2) robustez código/tests/docs; actualizar `continuidad.md`.
+2. Opcional: `git worktree remove` de `proyecto1-eval-mutaciones`.
+3. **GA remoto:** tras push/PR, archivar URL o run id (`mini-spec-ci-j4.md` §Validación remota).
+4. Pendientes no bloqueantes: extensión R1 a otros listados, UI navegador robustez, H-02/H-04/H-07, A11, Shift+Tab (ver `informe-auditoria.md`).

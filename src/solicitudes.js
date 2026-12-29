@@ -46,6 +46,31 @@ export function consultaListado(busqueda = '') {
     };
 }
 
+/**
+ * Tras conocer el catálogo de responsables, descarta ids de filtro inexistentes
+ * (p. ej. bookmark ?responsable=999) hacia `todos`, sin alterar `sin_asignar`.
+ *
+ * @param {string} responsable
+ * @param {number[]} idsEnCatalogo
+ */
+export function responsableFiltroTrasCatalogo(responsable, idsEnCatalogo) {
+    if (responsable === 'todos' || responsable === 'sin_asignar') {
+        return responsable;
+    }
+
+    if (!/^\d+$/.test(responsable) || Number(responsable) < 1) {
+        return 'todos';
+    }
+
+    const id = Number(responsable);
+
+    if (!idsEnCatalogo.includes(id)) {
+        return 'todos';
+    }
+
+    return responsable;
+}
+
 export function queryListado({ estado, responsable, page, perPage }) {
     const params = new URLSearchParams();
     params.set('estado', estado || 'todas');

@@ -6,6 +6,7 @@ import {
     etiquetaEstado,
     etiquetaTipo,
     queryListado,
+    responsableFiltroTrasCatalogo,
 } from '../../src/solicitudes.js';
 import {
     asignarResponsableSolicitud,
@@ -167,6 +168,8 @@ await test('SU16 SolicitudesPanel syncs responsable filter with API and URL', ()
     assert.match(fuente, /responsable:/);
     assert.match(fuente, /sincronizarUrl/);
     assert.match(fuente, /sin_asignar/);
+    assert.match(fuente, /responsableFiltroTrasCatalogo/);
+    assert.match(fuente, /alinearFiltroResponsableConCatalogo/);
 });
 
 await test('SU13 SelectorUnidades requests only active units with search and pagination', () => {
@@ -204,6 +207,17 @@ await test('SU17 asignarResponsableSolicitud patches the assignment endpoint', a
     assert.deepEqual(JSON.parse(llamadas[0].options.body), {
         responsable_id: 4,
     });
+});
+
+await test('SU19 responsableFiltroTrasCatalogo drops unknown ids to todos', () => {
+    assert.equal(responsableFiltroTrasCatalogo('todos', [1, 2]), 'todos');
+    assert.equal(
+        responsableFiltroTrasCatalogo('sin_asignar', [1]),
+        'sin_asignar',
+    );
+    assert.equal(responsableFiltroTrasCatalogo('3', [1, 3]), '3');
+    assert.equal(responsableFiltroTrasCatalogo('999', [1, 3]), 'todos');
+    assert.equal(responsableFiltroTrasCatalogo('otro', [1]), 'todos');
 });
 
 await test('SU18 consultaListado restores responsable default when the value is invalid', () => {
