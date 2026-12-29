@@ -276,7 +276,7 @@ Consolida H-01…H-08, SEC-01…SEC-10, aceptación UI parciales y riesgos lab; 
 | `php artisan serve` + `npm run dev` | **Pueden seguir activos** desde Bloque 4 (no reiniciados ni detenidos en Bloque 12)                                                                                               |
 | Merge a `main`                      | **No** en Bloque 12                                                                                                                                                               |
 | Push remoto                         | **No**                                                                                                                                                                            |
-| Commits pendientes orquestador      | **Solo** commit documental Bloque 12 (`informe-auditoria.md`, `continuidad.md`, `estado-orquestacion.md`, alineación mini-specs). Código j4 ya en `648e0f3`, `9bc0cca`, `75b1f75` |
+| Commits j4 en rama                  | `648e0f3` protocol · `9bc0cca` CI · `75b1f75` modernización · **`9d2cb42`** cierre documental |
 
 **SEC-02** (clientes sin `Origin`) = diseño probado del lab — no cambiar en silencio.
 
