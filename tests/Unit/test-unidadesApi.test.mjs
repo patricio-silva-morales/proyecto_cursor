@@ -75,3 +75,76 @@ await test('U6 requestUnidades distinguishes success, validation, http and conne
     assert.equal(conexion.kind, 'connection');
     assert.equal(conexion.message, 'No se pudo conectar con el servidor.');
 });
+
+await test('U6b requestUnidades treats invalid JSON and 2xx without data as protocol', async () => {
+    const originalFetch = globalThis.fetch;
+
+    try {
+        globalThis.fetch = async () => ({
+            ok: true,
+            status: 200,
+            json: async () => {
+                throw new SyntaxError('Unexpected token');
+            },
+        });
+
+        const jsonInvalido200 = await requestUnidades('/api/unidades');
+        assert.equal(jsonInvalido200.ok, false);
+        assert.equal(jsonInvalido200.kind, 'protocol');
+        assert.equal(jsonInvalido200.status, 200);
+        assert.equal(jsonInvalido200.errors, null);
+        assert.match(
+            jsonInvalido200.message,
+            /formato esperado|no tiene el formato/i,
+        );
+
+        globalThis.fetch = async () => ({
+            ok: true,
+            status: 201,
+            json: async () => {
+                throw new SyntaxError('Unexpected token');
+            },
+        });
+
+        const jsonInvalido201 = await requestUnidades('/api/unidades');
+        assert.equal(jsonInvalido201.ok, false);
+        assert.equal(jsonInvalido201.kind, 'protocol');
+        assert.equal(jsonInvalido201.status, 201);
+        assert.equal(jsonInvalido201.errors, null);
+
+        globalThis.fetch = async () => ({
+            ok: true,
+            status: 200,
+            json: async () => ({}),
+        });
+
+        const sinDataVacio = await requestUnidades('/api/unidades');
+        assert.equal(sinDataVacio.ok, false);
+        assert.equal(sinDataVacio.kind, 'protocol');
+        assert.equal(sinDataVacio.status, 200);
+
+        globalThis.fetch = async () => ({
+            ok: true,
+            status: 201,
+            json: async () => ({ message: 'Creado.' }),
+        });
+
+        const sinDataMensaje = await requestUnidades('/api/unidades');
+        assert.equal(sinDataMensaje.ok, false);
+        assert.equal(sinDataMensaje.kind, 'protocol');
+        assert.equal(sinDataMensaje.status, 201);
+
+        globalThis.fetch = async () => ({
+            ok: true,
+            status: 200,
+            json: async () => ({ data: [{ id: 2 }], meta: { page: 1 } }),
+        });
+
+        const exitoConData = await requestUnidades('/api/unidades');
+        assert.equal(exitoConData.ok, true);
+        assert.deepEqual(exitoConData.data, [{ id: 2 }]);
+        assert.deepEqual(exitoConData.meta, { page: 1 });
+    } finally {
+        globalThis.fetch = originalFetch;
+    }
+});

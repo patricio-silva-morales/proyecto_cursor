@@ -34,6 +34,16 @@ function connectionResult() {
     };
 }
 
+function protocolResult(response) {
+    return {
+        ok: false,
+        kind: 'protocol',
+        status: response.status,
+        message: 'La respuesta del servidor no tiene el formato esperado.',
+        errors: null,
+    };
+}
+
 export async function requestUnidades(path, options = {}) {
     let response;
 
@@ -58,11 +68,19 @@ export async function requestUnidades(path, options = {}) {
     }
 
     if (response.ok) {
+        if (
+            body === null
+            || typeof body !== 'object'
+            || !Object.hasOwn(body, 'data')
+        ) {
+            return protocolResult(response);
+        }
+
         return {
             ok: true,
             status: response.status,
-            data: body?.data,
-            meta: body?.meta ?? null,
+            data: body.data,
+            meta: body.meta ?? null,
         };
     }
 
