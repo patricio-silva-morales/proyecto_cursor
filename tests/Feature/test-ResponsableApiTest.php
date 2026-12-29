@@ -315,7 +315,11 @@ it('A6 rejects assignment on a closed solicitud without changing data', function
         'responsable_id' => $responsable->id,
     ])
         ->assertUnprocessable()
-        ->assertJsonValidationErrors(['responsable_id']);
+        ->assertJsonValidationErrors(['responsable_id'])
+        ->assertJsonPath(
+            'errors.responsable_id.0',
+            'No se puede asignar una solicitud cerrada.',
+        );
 
     $this->getJson('/api/solicitudes/'.$solicitudId)
         ->assertOk()
