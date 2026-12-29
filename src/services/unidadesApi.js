@@ -9,6 +9,7 @@ export function listarUnidades(q = '', opciones = {}) {
     const estado = opciones.estado || 'todas';
     const page = opciones.page || 1;
     const perPage = opciones.perPage || 10;
+    const { signal } = opciones;
 
     if (termino !== '') {
         params.set('q', termino);
@@ -18,7 +19,10 @@ export function listarUnidades(q = '', opciones = {}) {
     params.set('page', String(page));
     params.set('per_page', String(perPage));
 
-    return requestJson(`/api/unidades?${params.toString()}`);
+    return requestJson(
+        `/api/unidades?${params.toString()}`,
+        signal ? { signal } : {},
+    );
 }
 
 export function crearUnidad(payload) {

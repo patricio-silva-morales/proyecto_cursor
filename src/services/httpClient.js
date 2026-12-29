@@ -53,7 +53,17 @@ export async function requestJson(path, options = {}) {
                 ...options.headers,
             },
         });
-    } catch {
+    } catch (error) {
+        if (error?.name === 'AbortError') {
+            return {
+                ok: false,
+                kind: 'aborted',
+                status: null,
+                message: '',
+                errors: null,
+            };
+        }
+
         return connectionResult();
     }
 

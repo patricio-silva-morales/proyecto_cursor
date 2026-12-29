@@ -10,7 +10,10 @@ import {
     listarUnidades,
 } from '../services/unidadesApi.js';
 import { marcarCambiosPendientes, pedirConfirmacion } from '../confirmacion.js';
+import { crearControlCargaListado } from '../lib/cargaListado.js';
 import { terminoBusqueda } from '../unidades.js';
+
+const controlListado = crearControlCargaListado();
 
 const unidades = ref([]);
 const busqueda = ref('');
@@ -51,26 +54,40 @@ const mensajeVacio = computed(() => {
 });
 
 async function cargarListado() {
-    cargando.value = true;
-    errorListado.value = '';
+    const { aplicado, resultado } = await controlListado.ejecutar(
+        (signal) =>
+            listarUnidades(consultaAplicada.value, {
+                estado: filtroEstado.value,
+                page: pagina.value,
+                perPage: porPagina.value,
+                signal,
+            }),
+        {
+            onStart: () => {
+                cargando.value = true;
+                errorListado.value = '';
+            },
+            onFinally: () => {
+                cargando.value = false;
+            },
+            onResult: (resultado) => {
+                if (resultado.ok) {
+                    unidades.value = resultado.data ?? [];
+                    meta.value = resultado.meta ?? meta.value;
+                    return;
+                }
 
-    const resultado = await listarUnidades(consultaAplicada.value, {
-        estado: filtroEstado.value,
-        page: pagina.value,
-        perPage: porPagina.value,
-    });
+                unidades.value = [];
+                errorListado.value = resultado.message;
+            },
+        },
+    );
 
-    cargando.value = false;
-
-    if (resultado.ok) {
-        unidades.value = resultado.data ?? [];
-        meta.value = resultado.meta ?? meta.value;
-        return true;
+    if (!aplicado) {
+        return false;
     }
 
-    unidades.value = [];
-    errorListado.value = resultado.message;
-    return false;
+    return resultado.ok;
 }
 
 function buscar() {
